@@ -8,6 +8,9 @@ const COND_NAMES = { NM: 'Near Mint', LP: 'Lightly Played', MP: 'Moderately Play
 const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 10', 'BGS 9.5', 'CGC 10', 'CGC 9.5', 'CGC 9', 'TAG 10', 'Other graded'];
 const VARIANT_NAMES = { normal: 'Normal', holofoil: 'Holo', reverseHolofoil: 'Reverse holo', '1stEditionHolofoil': '1st Ed holo', '1stEditionNormal': '1st Ed', unlimitedHolofoil: 'Unlimited holo', unlimited: 'Unlimited', '1stEdition': '1st Ed' };
 
+const TYPE = { Fire: '#f0592a', Water: '#2f8fe6', Grass: '#3fae49', Lightning: '#f5c400', Psychic: '#b05bd6', Fighting: '#c2672e', Darkness: '#3b4a5a', Metal: '#8d9aa6', Dragon: '#c9a227', Fairy: '#ec6fae', Colorless: '#b9b2a2' };
+const tcol = c => TYPE[c?.types?.[0]] || (c?.supertype === 'Trainer' ? '#7a8b99' : c?.supertype === 'Energy' ? '#f5c400' : TYPE.Colorless);
+const tname = c => c?.types?.[0] || c?.supertype || '';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const aud = n => n == null || isNaN(n) ? '–' : n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' });
@@ -63,7 +66,7 @@ function cacheCards(cards) {
   save('cards', S.cache);
 }
 function slim(c) {
-  return { id: c.id, name: c.name, number: c.number, rarity: c.rarity, supertype: c.supertype,
+  return { id: c.id, name: c.name, number: c.number, rarity: c.rarity, supertype: c.supertype, types: c.types || [],
     set: { id: c.set?.id, name: c.set?.name, series: c.set?.series, total: c.set?.printedTotal, date: c.set?.releaseDate },
     img: c.images?.small, imgL: c.images?.large, tcg: c.tcgplayer || null, cm: c.cardmarket || null };
 }
@@ -162,9 +165,9 @@ function renderResults() {
     const c = S.cache[id]?.c; if (!c) return '';
     const u = tcgUsd(c, defaultVariant(c));
     const owned = S.coll.filter(i => i.cardId === id).reduce((a, i) => a + (+i.qty || 1), 0);
-    return `<article class="tile">
+    return `<article class="tile" style="--t:${tcol(c)}">
+      <div class="thead"><span class="nm">${esc(c.name)}</span>${tname(c) ? `<span class="energy" title="${esc(tname(c))}">${esc(tname(c))}</span>` : ''}</div>
       <img loading="lazy" src="${esc(httpsUrl(c.img))}" alt="${esc(c.name)}">
-      <div class="nm">${esc(c.name)}</div>
       <div class="muted small">${esc(c.set.name)} · ${esc(c.number)}${c.set.total ? '/' + esc(c.set.total) : ''}${c.rarity ? ' · ' + esc(c.rarity) : ''}</div>
       <div class="px">${u != null ? aud(u * fx.usd) : '<span class="muted small">No TCGplayer price</span>'}</div>
       ${owned ? `<div class="small good">You own ${owned}</div>` : ''}
@@ -202,7 +205,7 @@ function renderCollection() {
     const ebayAge = i.ebay ? ago(i.ebayAt) : p.feed ? ago(Date.parse(S.ebay?.updated)) : '';
     const colAge = i.collectr ? ago(i.collectrAt) : '';
     const old = t => t && Date.now() - t > 30 * DAY;
-    return `<article class="item">
+    return `<article class="item" style="--t:${tcol(p.card)}">
       <img loading="lazy" src="${esc(httpsUrl(c.img))}" alt="">
       <div>
         <div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.set?.name)} · ${esc(c.number)}</span></div>
