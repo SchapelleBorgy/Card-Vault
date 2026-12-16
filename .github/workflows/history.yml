@@ -1,0 +1,43 @@
+name: Price history (every card)
+on:
+  schedule:
+    - cron: '30 19 * * *'   # 6:30am AEDT, every day
+  workflow_dispatch:
+    inputs:
+      backfill_days:
+        description: 'Also fill in this many past days from the tcgcsv archives (up to 395). Only missing days are downloaded.'
+        default: '0'
+permissions:
+  contents: write
+concurrency:
+  group: price-history
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get stored history
+        run: |
+          git clone --depth 1 --branch history "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hist || mkdir -p hist
+          command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full)
+      - name: Update prices
+        env:
+          POKEMONTCG_API_KEY: ${{ secrets.POKEMONTCG_API_KEY }}
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
+          HDIR: hist/h
+        run: node scripts/all-history.mjs
+      - name: Save to the history branch (one commit, replaced each day)
+        run: |
+          cd hist
+          rm -rf .git
+          git init -q -b history
+          git config user.name "card-vault-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add h
+          git commit -qm "Price history $(date -u +%F)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" history
