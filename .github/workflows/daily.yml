@@ -24,6 +24,10 @@ jobs:
         env:
           POKEMONTCG_API_KEY: ${{ secrets.POKEMONTCG_API_KEY }}
         run: node scripts/history.mjs
+      - name: Refresh set checklists (new sets appear automatically)
+        run: |
+          git clone -q --depth 1 https://github.com/PokemonTCG/pokemon-tcg-data /tmp/ptcg
+          node scripts/sets.mjs /tmp/ptcg
       - name: Record the run (keeps the daily schedule switched on)
         run: echo "{\"lastRun\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > data/last-run.json
       - name: Commit

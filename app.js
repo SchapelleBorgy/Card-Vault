@@ -564,7 +564,7 @@ function openDialog(item, cardId) {
     next.binders = fd.getAll('binder');
     const nb = String(fd.get('newbinder') || '').trim();
     if (nb) { const b = S.binders.find(x => x.name.toLowerCase() === nb.toLowerCase()) || addBinder(nb); if (!next.binders.includes(b.id)) next.binders.push(b.id); }
-    saveItem(next); renderCollection(); renderResults();
+    saveItem(next); renderCollection(); renderResults(); if (!$('#v-sets').hidden) renderSets();
   };
   const plUpdate = () => {
     const fd = new FormData(f);
@@ -596,6 +596,7 @@ function show(v) {
   for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.view === v);
   for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v;
   if (v === 'collection') renderCollection();
+  if (v === 'sets') renderSets();
   if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
 }
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => show(b.dataset.view));
@@ -880,6 +881,91 @@ document.addEventListener('submit', e => {
   else S.binder = (S.binders.find(x => x.name.toLowerCase() === name.toLowerCase()) || addBinder(name)).id;
   renderCollection();
 });
+
+
+/* ---------- set checklists ---------- */
+S.setIndex = null; S.setCards = {}; S.openSet = null;
+async function loadSetIndex() {
+  if (S.setIndex) return S.setIndex;
+  try { const r = await fetch('data/sets.json'); S.setIndex = r.ok ? await r.json() : []; } catch { S.setIndex = []; }
+  return S.setIndex;
+}
+async function loadSetCards(id) {
+  if (!S.setCards[id]) { try { const r = await fetch('data/sets/' + encodeURIComponent(id) + '.json'); S.setCards[id] = r.ok ? await r.json() : []; } catch { S.setCards[id] = []; } }
+  return S.setCards[id];
+}
+function ownedIds() { const m = new Map(); for (const i of S.coll) m.set(i.cardId, (m.get(i.cardId) || 0) + (+i.qty || 1)); return m; }
+// A card counts toward the main set when its number is within the printed total; secret rares count toward the master set.
+const inMain = (num, printed) => { const n = parseInt(String(num).replace(/^\D+/, ''), 10); return /^\d+$/.test(String(num)) && n <= printed; };
+function setStats(s, owned) {
+  const got = [...owned.keys()].filter(id => setIdOf(id) === s.id);
+  const cards = S.setCards[s.id];
+  let main = null;
+  if (cards) main = cards.filter(c => owned.has(c[0]) && inMain(c[2], s.printed)).length;
+  return { have: got.length, main, pct: s.total ? got.length / s.total * 100 : 0 };
+}
+const bar = (pct, cls = '') => `<div class="pbar ${cls}" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.min(100, pct).toFixed(1)}%"></span></div>`;
+async function renderSets() {
+  const idx = await loadSetIndex(), owned = ownedIds();
+  if (S.openSet) return renderSetView(S.openSet);
+  $('#setlist').hidden = false; $('#setview').hidden = true;
+  const f = $('#sfilter').value.toLowerCase().trim(), started = $('#sstarted').checked;
+  const rows = idx.map(s => ({ s, st: setStats(s, owned) })).filter(({ s, st }) => (!f || (s.name + ' ' + s.series).toLowerCase().includes(f)) && (!started || st.have));
+  const startedN = idx.filter(s => setStats(s, owned).have).length, done = idx.filter(s => { const st = setStats(s, owned); return st.have && st.have >= s.total; }).length;
+  $('#setsum').innerHTML = `<div><strong>${idx.length}</strong><span class="muted small">English sets</span></div><div><strong>${startedN}</strong><span class="muted small">started</span></div><div><strong>${done}</strong><span class="muted small">master sets complete</span></div><div><strong>${owned.size}</strong><span class="muted small">different cards owned</span></div>`;
+  const groups = [];
+  for (const r of rows) { let g = groups.find(x => x.name === r.s.series); if (!g) groups.push(g = { name: r.s.series, rows: [] }); g.rows.push(r); }
+  $('#sgroups').innerHTML = groups.length ? groups.map(g => `<h2 class="series">${esc(g.name)}</h2><div class="sgrid">${g.rows.map(({ s, st }) => `
+    <button type="button" class="setcard${st.have ? ' started' : ''}${st.have >= s.total ? ' done' : ''}" data-set="${esc(s.id)}">
+      <span class="slogo">${httpsUrl(s.logo) ? `<img src="${esc(s.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+      <span class="sname">${esc(s.name)}</span>
+      <span class="muted small">${esc((s.date || '').slice(0, 4))} · ${s.printed} cards${s.total > s.printed ? ` + ${s.total - s.printed} secret` : ''}</span>
+      ${bar(st.pct, st.have >= s.total ? 'full' : '')}
+      <span class="small"><b>${st.have}</b> / ${s.total} (${st.pct.toFixed(0)}%)</span>
+    </button>`).join('')}</div>`).join('') : '<p class="muted">No sets match.</p>';
+}
+async function renderSetView(id) {
+  const s = (await loadSetIndex()).find(x => x.id === id); if (!s) { S.openSet = null; return renderSets(); }
+  $('#setlist').hidden = true; const box = $('#setview'); box.hidden = false;
+  box.innerHTML = '<p class="muted">Loading checklist…</p>';
+  const cards = await loadSetCards(id), owned = ownedIds();
+  const have = cards.filter(c => owned.has(c[0])).length, mainHave = cards.filter(c => owned.has(c[0]) && inMain(c[2], s.printed)).length;
+  const mode = S.setMode || 'all';
+  const show = cards.filter(c => mode === 'all' || (mode === 'have' ? owned.has(c[0]) : !owned.has(c[0])));
+  box.innerHTML = `
+    <button class="ghost" type="button" data-setback>← All sets</button>
+    <div class="shead">
+      ${httpsUrl(s.logo) ? `<img src="${esc(s.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      <div><h2>${esc(s.name)}</h2><div class="muted small">${esc(s.series)} · released ${esc(s.date || '')}</div></div>
+    </div>
+    <div class="sprog">
+      <div><span class="small">Main set</span>${bar(mainHave / s.printed * 100, mainHave >= s.printed ? 'full' : '')}<b>${mainHave} / ${s.printed}</b></div>
+      <div><span class="small">Master set (with secret rares)</span>${bar(have / s.total * 100, have >= s.total ? 'full' : '')}<b>${have} / ${s.total}</b></div>
+    </div>
+    <div class="ranges" role="group" aria-label="Show">${[['all', 'All'], ['need', 'Missing'], ['have', 'Owned']].map(([k, l]) => `<button type="button" class="rng${mode === k ? ' on' : ''}" data-smode="${k}">${l}</button>`).join('')}</div>
+    <div class="cgrid">${show.map(c => { const n = owned.get(c[0]); return `
+      <button type="button" class="ccell${n ? ' own' : ''}" data-ccard="${esc(c[0])}" style="--t:${TYPE[c[5]] || '#b9b2a2'}" title="${esc(c[1])} ${esc(c[2])}">
+        <img src="${esc(httpsUrl(c[4]))}" alt="${esc(c[1])}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+        <span class="cnum">#${esc(c[2])}</span>${n ? `<span class="tick" aria-label="owned">✓${n > 1 ? ' ×' + n : ''}</span>` : ''}
+        <span class="cname">${esc(c[1])}</span>
+      </button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-set]'); if (s) { S.openSet = s.dataset.set; renderSets(); scrollTo(0, 0); return; }
+  if (e.target.closest('[data-setback]')) { S.openSet = null; renderSets(); return; }
+  const m = e.target.closest('[data-smode]'); if (m) { S.setMode = m.dataset.smode; renderSetView(S.openSet); return; }
+  const c = e.target.closest('[data-ccard]');
+  if (c) {
+    const id = c.dataset.ccard, mine = S.coll.find(i => i.cardId === id);
+    (async () => {
+      try { if (!S.cache[id]) { const j = await api({ q: `id:"${id}"` }); cacheCards(j.data || []); } } catch (err) { console.warn(err); }
+      if (!S.cache[id]) return;
+      openDialog(mine || null, id);
+    })();
+  }
+});
+$('#sfilter').addEventListener('input', () => renderSets());
+$('#sstarted').addEventListener('change', () => renderSets());
 
 /* ---------- start ---------- */
 persist();
