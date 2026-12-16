@@ -75,7 +75,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function family() {
-      return request.auth != null && request.auth.token.email_verified == true
+      return request.auth != null
         && request.auth.token.email.lower() in [
           'you@gmail.com',
           'brother1@gmail.com',
@@ -100,7 +100,7 @@ service cloud.firestore {
 }
 ```
 
-To add someone later, add their email to the list and Publish again. The values in `firebase-config.js` are meant to be public; the rules are what keep everyone else out.
+Write every address in lower case, exactly as the app shows it after signing in (Settings → Family sharing). To add someone later, add their email to the list and Publish again. The values in `firebase-config.js` are meant to be public; the rules are what keep everyone else out.
 
 Note on privacy: the price you paid is hidden in the app when family view your collection, but it is stored in the same place, so a technically minded family member could read it.
 

@@ -683,6 +683,10 @@ function removeItem(id) {
   S.coll = S.coll.filter(x => x.id !== id); persist();
   if (FB.user) FB.fs.deleteDoc(FB.fs.doc(FB.db, 'users', FB.user.uid, 'items', id)).catch(e => cloudMsg('Could not delete from the cloud: ' + e.message, true));
 }
+function notListed() {
+  const u = FB.user || {};
+  return `Access denied for ${u.email || 'this account'}${u.emailVerified === false ? ' (Google reports this email as not verified)' : ''}. This exact address must be in the Firestore rules list, in lower case.`;
+}
 function cloudMsg(t, bad) { const m = $('#cloudmsg'); if (m) { m.textContent = t; m.className = 'small ' + (bad ? 'bad' : 'muted'); } }
 
 async function cloudInit() {
@@ -713,7 +717,7 @@ function onUser(u) {
   if (!u) { if (!$('#v-collection').hidden) renderCollection(); return; }
   const { doc, setDoc, collection, onSnapshot, writeBatch, serverTimestamp } = FB.fs;
   setDoc(doc(FB.db, 'users', u.uid), { name: u.displayName || 'Collector', updated: serverTimestamp() }, { merge: true })
-    .catch(e => cloudMsg(/permission/i.test(e.message) ? 'Your Google account is not on the family list yet. Ask James to add your email in Firebase.' : e.message, true));
+    .catch(e => cloudMsg(/permission/i.test(e.message) ? notListed() : e.message, true));
   let first = true;
   FB.unsub.push(onSnapshot(collection(FB.db, 'users', u.uid, 'items'), async snap => {
     if (first && snap.metadata.fromCache) return;
@@ -735,7 +739,7 @@ function onUser(u) {
     await refreshCollection(false).catch(() => {});
     if (!$('#v-collection').hidden) renderCollection();
     renderResults();
-  }, e => cloudMsg(/permission/i.test(e.message) ? 'Your Google account is not on the family list yet. Ask James to add your email in Firebase.' : e.message, true)));
+  }, e => cloudMsg(/permission/i.test(e.message) ? notListed() : e.message, true)));
   FB.unsub.push(onSnapshot(collection(FB.db, 'users'), snap => {
     FB.people = snap.docs.map(d => ({ uid: d.id, name: d.data().name || 'Collector' })).sort((a, b) => a.name.localeCompare(b.name));
     if (!$('#v-collection').hidden) renderPeople();
@@ -770,7 +774,7 @@ function renderAccount() {
   if (!window.FIREBASE_CONFIG?.apiKey) { box.innerHTML = '<p class="muted small">Not set up yet. See "Family sharing" in the README.</p>'; return; }
   if (!FB.on) { box.innerHTML = '<p class="muted small">Loading…</p>'; return; }
   box.innerHTML = FB.user
-    ? `<p>Signed in as <b>${esc(FB.user.displayName || FB.user.email || 'you')}</b>. Your collection syncs to all your devices and your family can see it (but not what you paid).</p><button class="ghost" type="button" data-signout>Sign out</button>`
+    ? `<p>Signed in as <b>${esc(FB.user.displayName || 'you')}</b> (${esc(FB.user.email || 'no email')}). Your collection syncs to all your devices and your family can see it (but not what you paid).</p><button class="ghost" type="button" data-signout>Sign out</button>`
     : `<p class="small">Sign in with Google to keep your collection on every device and see your family's collections.</p><button class="primary" type="button" data-signin>Sign in with Google</button>`;
   if (!$('#v-collection').hidden) renderPeople();
 }
