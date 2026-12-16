@@ -155,8 +155,16 @@ async function fallbackMatch(cards, map, groupOf) {
 async function archiveDay(date) {
   const tmp = `/tmp/arch-${date}`;
   const file = `${tmp}.7z`;
-  const r = await fetch(`https://tcgcsv.com/archive/tcgplayer/prices-${date}.ppmd.7z`, { headers: { 'User-Agent': UA } });
-  if (!r.ok) { console.log(`Archive ${date}: ${r.status}`); return null; }
+  let r;
+  for (let t = 1; ; t++) {
+    r = await fetch(`https://tcgcsv.com/archive/tcgplayer/prices-${date}.ppmd.7z`, { headers: { 'User-Agent': UA } });
+    if (r.status !== 429 || t > 6) break;
+    // Throttled: tcgcsv blocks for about 10 minutes, so back off and try again.
+    const wait = (parseInt(r.headers.get('retry-after')) || 120 * t) * 1000;
+    console.log(`Archive ${date}: throttled, waiting ${Math.round(wait / 1000)}s`);
+    await sleep(Math.min(wait, 660e3));
+  }
+  if (!r.ok) { console.log(`Archive ${date}: ${r.status}`); return r.status === 429 ? 'stop' : null; }
   await writeFile(file, Buffer.from(await r.arrayBuffer()));
   execFileSync('7z', ['x', '-y', `-o${tmp}`, file], { stdio: 'ignore' });
   const base = path.join(tmp, date, '3');
@@ -231,8 +239,12 @@ async function main() {
   let got = 0;
   for (const d of wanted) {
     if (filled.has(d) || d < start) continue;
-    try { const p = await archiveDay(d); if (p) { apply(d, p); got++; console.log(`Archive ${d}: ${p.size} products`); } } catch (e) { console.log(`Archive ${d} failed: ${e.message}`); }
-    await sleep(300);
+    try {
+      const p = await archiveDay(d);
+      if (p === 'stop') { console.log('Still throttled; the rest will be filled on the next run.'); break; }
+      if (p) { apply(d, p); got++; console.log(`Archive ${d}: ${p.size} products`); }
+    } catch (e) { console.log(`Archive ${d} failed: ${e.message}`); }
+    await sleep(2500);
   }
   if (BACKFILL) console.log(`Backfilled ${got} days.`);
 
