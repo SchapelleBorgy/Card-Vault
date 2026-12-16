@@ -85,3 +85,22 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 .tile{cursor:pointer}.tile.sel{outline:4px solid var(--blue);outline-offset:2px}
 .tile:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 @media(max-width:640px){.detail{grid-template-columns:minmax(0,1fr)}.detail>img{max-width:260px;justify-self:center}}
+.trend{grid-column:1/-1;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.thd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.thd h3{margin:0;font-size:22px;color:var(--blue)}
+.ranges{display:flex;gap:4px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:999px;padding:3px}
+.rng{border:0;background:transparent;border-radius:999px;min-height:36px;min-width:46px;font-weight:800;cursor:pointer;color:var(--muted)}
+.rng.on{background:var(--ink);color:var(--bg)}
+.chg{font-family:"Lilita One",sans-serif;font-size:20px}
+.chart{position:relative;margin-top:6px;min-height:60px}
+.chart svg{display:block;touch-action:pan-y}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font:600 12px Nunito,sans-serif}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .ln.up{stroke:var(--good)}.chart .ln.down{stroke:var(--bad)}
+.chart .area.up{fill:color-mix(in srgb,var(--good) 14%,transparent)}.chart .area.down{fill:color-mix(in srgb,var(--bad) 14%,transparent)}
+.chart .dot{stroke:var(--card);stroke-width:2}.chart .dot.up{fill:var(--good)}.chart .dot.down{fill:var(--bad)}
+.chart .xh{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.chart .hd{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tip{position:absolute;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;border-radius:8px;padding:4px 8px;pointer-events:none;white-space:pre}
+.nochart{border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:14px}

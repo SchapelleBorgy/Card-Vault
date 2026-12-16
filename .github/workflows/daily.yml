@@ -18,6 +18,10 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
         run: node scripts/ebay-au.mjs
+      - name: Price history for trend graphs
+        env:
+          POKEMONTCG_API_KEY: ${{ secrets.POKEMONTCG_API_KEY }}
+        run: node scripts/history.mjs
       - name: Record the run (keeps the daily schedule switched on)
         run: echo "{\"lastRun\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > data/last-run.json
       - name: Commit

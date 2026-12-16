@@ -12,6 +12,45 @@ const TYPE = { Fire: '#f0592a', Water: '#2f8fe6', Grass: '#3fae49', Lightning: '
 const tcol = c => TYPE[c?.types?.[0]] || (c?.supertype === 'Trainer' ? '#7a8b99' : c?.supertype === 'Energy' ? '#f5c400' : TYPE.Colorless);
 const tname = c => c?.types?.[0] || c?.supertype || '';
 const $ = s => document.querySelector(s);
+// Card pictures: pokemontcg.io first, then the other size, then TCGdex, then a drawn placeholder.
+const cimg = (c, opts = {}) => `<img${opts.lazy === false ? '' : ' loading="lazy"'} referrerpolicy="no-referrer" decoding="async" src="${esc(httpsUrl(opts.large ? (c.imgL || c.img) : (c.img || c.imgL)) || placeholder(c.name))}" alt="${esc(opts.alt ?? c.name ?? '')}" data-cid="${esc(c.id || '')}" data-name="${esc(c.name || '')}" data-num="${esc(c.number || '')}" data-step="0">`;
+function placeholder(name) {
+  const t = String(name || 'Card').replace(/[<>&"']/g, '').slice(0, 22);
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 88"><rect width="63" height="88" rx="4" fill="#2a75bb"/><rect x="3" y="3" width="57" height="82" rx="3" fill="none" stroke="#ffcb05" stroke-width="2"/><circle cx="31.5" cy="38" r="12" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><path d="M19.5 38a12 12 0 0 1 24 0z" fill="#e3350d" stroke="#1b1b1b" stroke-width="2"/><circle cx="31.5" cy="38" r="3.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><text x="31.5" y="66" font-family="sans-serif" font-size="5" font-weight="700" fill="#fff" text-anchor="middle">${t}</text><text x="31.5" y="74" font-family="sans-serif" font-size="3.6" fill="#ffcb05" text-anchor="middle">picture unavailable</text></svg>`);
+}
+const tcgdexMemo = {};
+async function tcgdexImage(cid, name, num) {
+  const k = name + '|' + num;
+  if (!(k in tcgdexMemo)) tcgdexMemo[k] = (async () => {
+    try {
+      const r = await fetch('https://api.tcgdex.net/v2/en/cards?' + new URLSearchParams({ name: 'eq:' + name, localId: 'eq:' + num }));
+      if (!r.ok) return null;
+      const list = await r.json();
+      const hit = (Array.isArray(list) ? list : []).filter(x => x.image);
+      const best = hit.find(x => x.id === cid) || hit.find(x => cid && x.id.replace(/\./g, 'pt').replace(/(\D)0+(\d)/, '$1$2') === cid) || hit[0];
+      return best ? best.image + '/high.webp' : null;
+    } catch { return null; }
+  })();
+  return tcgdexMemo[k];
+}
+document.addEventListener('error', async e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.dataset.step) return;
+  const step = +im.dataset.step, d = im.dataset, c = S.cache[d.cid]?.c;
+  im.dataset.step = step + 1;
+  if (step === 0 && c) {
+    const alt = im.src === c.img ? c.imgL : c.img;
+    if (httpsUrl(alt) && alt !== im.src) { im.src = alt; return; }
+    im.dataset.step = 2;
+  }
+  if (step <= 1 && d.name && d.num) {
+    im.dataset.step = 2;
+    const u = await tcgdexImage(d.cid, d.name, d.num);
+    if (httpsUrl(u)) { im.src = u; return; }
+  }
+  im.dataset.step = 9;
+  im.src = placeholder(d.name);
+}, true);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const aud = n => n == null || isNaN(n) ? '–' : n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' });
 const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
@@ -29,7 +68,8 @@ const S = {
   cache: load('cards', {}),
   fx: load('fx', null),
   ebay: null,
-  results: [], page: 1, lastQ: null,
+  results: [], page: 1, lastQ: null, range: load('range', 3), hist: null,
+  lhist: load('hist', {}), phist: load('phist', {}),
 };
 
 /* ---------- data sources ---------- */
@@ -56,6 +96,72 @@ async function loadFx(force) {
   return S.fx;
 }
 
+async function loadHistory() {
+  try { const r = await fetch('data/history.json', { cache: 'no-cache' }); if (r.ok) S.hist = await r.json(); } catch { /* optional */ }
+}
+function localDay() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+// Remember today's AUD price for a card in this browser, once a day, so graphs fill in even without the GitHub job.
+function recordLocal(c) {
+  if (!c?.tcg?.prices || !S.fx || !S.fx.fetchedAt) return;
+  const day = localDay(), h = (S.lhist[c.id] ||= {});
+  for (const [v, p] of Object.entries(c.tcg.prices)) { const usd = p.market ?? p.mid; if (usd != null) (h[v] ||= {})[day] = +(usd * S.fx.usd).toFixed(2); }
+  const t = c.cm?.prices?.trendPrice; if (t != null) (h.cm ||= {})[day] = +(t * S.fx.eur).toFixed(2);
+  for (const k of Object.keys(h)) { const ks = Object.keys(h[k]).sort(); for (const old of ks.slice(0, Math.max(0, ks.length - 400))) delete h[k][old]; }
+  save('hist', S.lhist);
+}
+function series(id, key) {
+  const m = new Map();
+  for (const [d, v] of S.hist?.cards?.[id]?.[key] || []) m.set(d, v);
+  for (const [d, v] of Object.entries(S.lhist[id]?.[key] || {})) if (!m.has(d)) m.set(d, v);
+  return [...m].map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]);
+}
+const RANGES = [[1, '1M'], [3, '3M'], [6, '6M'], [12, '12M']];
+function rangeBtns() { return `<div class="ranges" role="group" aria-label="Time range">${RANGES.map(([m, l]) => `<button type="button" class="rng${m === S.range ? ' on' : ''}" data-range="${m}" aria-pressed="${m === S.range}">${l}</button>`).join('')}</div>`; }
+function inRange(pts) { const from = new Date(); from.setMonth(from.getMonth() - S.range); return pts.filter(p => p[0] >= from); }
+function changeLine(pts) {
+  if (pts.length < 2) return '';
+  const a = pts[0][1], b = pts[pts.length - 1][1], d = b - a, pc = a ? d / a * 100 : 0;
+  return `<span class="${d >= 0 ? 'good' : 'bad'} chg">${d >= 0 ? '▲' : '▼'} ${aud(Math.abs(d))} (${Math.abs(pc).toFixed(1)}%)</span> <span class="muted small">over ${S.range === 12 ? '12 months' : S.range + (S.range === 1 ? ' month' : ' months')}</span>`;
+}
+// Stock-style line chart, drawn at the element's real width, with a hover crosshair.
+function drawChart(el, pts) {
+  el._pts = pts;
+  const W = el.clientWidth || 600, H = 200, L = 50, R = 12, T = 12, B = 26;
+  if (pts.length < 2) {
+    el.innerHTML = `<div class="nochart">${pts.length ? `One price so far: ${aud(pts[0][1])} on ${pts[0][0].toLocaleDateString('en-AU')}.` : 'No price history yet.'} The graph fills in a little more each day.</div>`;
+    return;
+  }
+  const xs = pts.map(p => +p[0]), ys = pts.map(p => p[1]);
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi === lo) { hi += 1; lo = Math.max(0, lo - 1); }
+  const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad;
+  const x0 = xs[0], x1 = xs[xs.length - 1];
+  const X = t => L + (t - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(+p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+  const ticks = [lo, (lo + hi) / 2, hi];
+  const fmt = d => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  const up = ys[ys.length - 1] >= ys[0];
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price from ${aud(ys[0])} to ${aud(ys[ys.length - 1])}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${esc(v >= 1000 ? '$' + (v / 1000).toFixed(v >= 1e4 ? 0 : 1) + 'k' : v >= 10 ? '$' + Math.round(v) : '$' + v.toFixed(2))}</text>`).join('')}
+    <path d="${line}L${X(x1)},${H - B}L${X(x0)},${H - B}Z" class="area ${up ? 'up' : 'down'}"/>
+    <path d="${line}" class="ln ${up ? 'up' : 'down'}"/>
+    <circle cx="${X(x1)}" cy="${Y(ys[ys.length - 1])}" r="4.5" class="dot ${up ? 'up' : 'down'}"/>
+    <text x="${L}" y="${H - 6}" class="ax">${esc(fmt(pts[0][0]))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" class="ax">${esc(fmt(pts[pts.length - 1][0]))}</text>
+    <line class="xh" y1="${T}" y2="${H - B}" x1="-10" x2="-10"/><circle class="hd" r="5" cx="-10" cy="-10"/>
+  </svg><div class="tip" hidden></div>`;
+  const svg = el.querySelector('svg'), xh = el.querySelector('.xh'), hd = el.querySelector('.hd'), tip = el.querySelector('.tip');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), mx = e.clientX - r.left;
+    let best = 0; for (let i = 1; i < pts.length; i++) if (Math.abs(X(+pts[i][0]) - mx) < Math.abs(X(+pts[best][0]) - mx)) best = i;
+    const p = pts[best], px = X(+p[0]), py = Y(p[1]);
+    xh.setAttribute('x1', px); xh.setAttribute('x2', px); hd.setAttribute('cx', px); hd.setAttribute('cy', py);
+    tip.hidden = false; tip.textContent = `${p[0].toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}  ${aud(p[1])}`;
+    tip.style.left = Math.min(Math.max(px - 70, 0), W - 150) + 'px'; tip.style.top = Math.max(py - 44, 0) + 'px';
+  };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; xh.setAttribute('x1', -10); xh.setAttribute('x2', -10); hd.setAttribute('cx', -10); });
+}
+const chartRO = new ResizeObserver(es => { for (const e of es) if (e.target._pts) drawChart(e.target, e.target._pts); });
+
 async function loadEbayFeed() {
   try { const r = await fetch('data/ebay-au.json', { cache: 'no-cache' }); if (r.ok) S.ebay = await r.json(); } catch { /* optional */ }
 }
@@ -79,7 +185,7 @@ async function refreshCollection(force) {
   for (let i = 0; i < ids.length; i += 40) {
     const chunk = ids.slice(i, i + 40);
     const j = await api({ q: chunk.map(id => `id:"${id}"`).join(' OR '), pageSize: 250 });
-    cacheCards(j.data || []); done += chunk.length;
+    cacheCards(j.data || []); (j.data || []).forEach(recordLocal); done += chunk.length;
     status(`Updated ${done} of ${ids.length}…`);
   }
   save('lastRefresh', Date.now());
@@ -181,7 +287,7 @@ function renderDetail() {
   box.hidden = false;
   box.style.setProperty('--t', tcol(c));
   box.innerHTML = `
-    <img src="${esc(httpsUrl(c.imgL || c.img))}" alt="${esc(c.name)}">
+    ${cimg(c, { large: true, lazy: false })}
     <div class="dinfo">
       <div class="${n ? 'own yes' : 'own no'}">${n
         ? `In your collection: ${n} ${n > 1 ? 'copies' : 'copy'} (${esc(kinds.join(', '))}), worth about ${aud(val)}`
@@ -196,7 +302,17 @@ function renderDetail() {
         ${httpsUrl(c.cm?.url) ? `<a href="${esc(c.cm.url)}" target="_blank" rel="noopener">Cardmarket</a>` : ''}
       </div>
       <button class="primary" type="button" data-add="${esc(c.id)}">${n ? 'Add another copy' : 'Add to collection'}</button>
+    </div>
+    <div class="trend">
+      <div class="thd"><h3>Price trend</h3>${rangeBtns()}</div>
+      <div class="muted small">TCGplayer ${esc(VARIANT_NAMES[defaultVariant(c)] || defaultVariant(c))} market price in AUD${cm ? ` · Cardmarket averages: 30 days ${aud(cm.avg30 != null ? cm.avg30 * fx.eur : null)}, 7 days ${aud(cm.avg7 != null ? cm.avg7 * fx.eur : null)}, 1 day ${aud(cm.avg1 != null ? cm.avg1 * fx.eur : null)}` : ''}</div>
+      <div id="dchg"></div>
+      <div class="chart" id="dchart"></div>
     </div>`;
+  recordLocal(c);
+  const pts = inRange(series(c.id, defaultVariant(c)));
+  $('#dchg').innerHTML = changeLine(pts);
+  const ch = $('#dchart'); drawChart(ch, pts); chartRO.observe(ch);
 }
 
 function renderResults() {
@@ -208,7 +324,7 @@ function renderResults() {
     const owned = S.coll.filter(i => i.cardId === id).reduce((a, i) => a + (+i.qty || 1), 0);
     return `<article class="tile${id === S.sel ? ' sel' : ''}" style="--t:${tcol(c)}" data-pick="${esc(id)}" tabindex="0" aria-label="Show ${esc(c.name)} details">
       <div class="thead"><span class="nm">${esc(c.name)}</span>${tname(c) ? `<span class="energy" title="${esc(tname(c))}">${esc(tname(c))}</span>` : ''}</div>
-      <img loading="lazy" src="${esc(httpsUrl(c.img))}" alt="${esc(c.name)}">
+      ${cimg(c)}
       <div class="muted small">${esc(c.set.name)} · ${esc(c.number)}${c.set.total ? '/' + esc(c.set.total) : ''}${c.rarity ? ' · ' + esc(c.rarity) : ''}</div>
       <div class="px">${u != null ? aud(u * fx.usd) : '<span class="muted small">No TCGplayer price</span>'}</div>
       <div class="small ${owned ? 'good' : 'muted'}">${owned ? '✔ In your collection (' + owned + ')' : 'Not in your collection'}</div>
@@ -240,6 +356,11 @@ function renderCollection() {
   $('#tval').textContent = aud(tv); $('#tcost').textContent = aud(tc); $('#tqty').textContent = tq;
   const g = costed - tc; const ge = $('#tgain'); ge.textContent = (g >= 0 ? '+' : '') + aud(g); ge.className = g >= 0 ? 'good' : 'bad';
 
+  if (S.coll.length && tv > 0 && load('lastRefresh', 0) && S.fx?.fetchedAt) { S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist); }
+  const ppts = inRange(Object.entries(S.phist).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
+  $('#pchg').innerHTML = changeLine(ppts);
+  $('#pranges').innerHTML = rangeBtns();
+  const pc = $('#pchart'); drawChart(pc, ppts); chartRO.observe(pc);
   $('#clist').innerHTML = rows.length ? rows.map(({ i, p }) => {
     const c = p.card || { name: i.name, set: { name: i.setName }, number: i.number, img: i.img };
     const s = p.src;
@@ -247,7 +368,7 @@ function renderCollection() {
     const colAge = i.collectr ? ago(i.collectrAt) : '';
     const old = t => t && Date.now() - t > 30 * DAY;
     return `<article class="item" style="--t:${tcol(p.card)}">
-      <img loading="lazy" src="${esc(httpsUrl(c.img))}" alt="">
+      ${cimg({ ...c, id: i.cardId }, { alt: '' })}
       <div>
         <div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.set?.name)} · ${esc(c.number)}</span></div>
         <div class="small muted">${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · ${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : '<b>' + esc(i.grade) + '</b>'} · qty ${qty(i)}${num(i.cost) != null ? ' · paid ' + aud(num(i.cost)) : ''}</div>
@@ -286,7 +407,7 @@ function openDialog(item, cardId) {
   const rowsC = cm ? `<tr><td>Cardmarket trend</td><td>${aud(cm.trendPrice != null ? cm.trendPrice * fx.eur : null)} <span class="muted">(€${esc(cm.trendPrice ?? '–')})</span></td></tr><tr><td>Cardmarket 30-day average</td><td>${aud(cm.avg30 != null ? cm.avg30 * fx.eur : null)}</td></tr>` : '';
   const f = $('#dform');
   f.innerHTML = `
-    <div class="dhead"><img src="${esc(httpsUrl(c.img))}" alt="">
+    <div class="dhead">${cimg(c, { alt: '', lazy: false })}
       <div><h3>${esc(c.name)}</h3><div class="muted small">${esc(c.set.name)} · ${esc(c.number)}${c.set.total ? '/' + esc(c.set.total) : ''} · ${esc(c.rarity || '')}</div>
       <div class="links">
         ${httpsUrl(c.tcg?.url) ? `<a href="${esc(c.tcg.url)}" target="_blank" rel="noopener">TCGplayer</a>` : ''}
@@ -401,11 +522,17 @@ $('#imp').addEventListener('change', async e => {
   e.target.value = '';
 });
 
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-range]'); if (!b) return;
+  S.range = +b.dataset.range; save('range', S.range);
+  if (!$('#v-collection').hidden) renderCollection(); else renderDetail();
+});
+
 /* ---------- start ---------- */
 persist();
 show(location.hash.slice(1) || 'search');
 (async () => {
-  await Promise.all([loadFx(false), loadEbayFeed()]);
+  await Promise.all([loadFx(false), loadEbayFeed(), loadHistory()]);
   $('#fxline').textContent = `Prices in AUD at ${S.fx.usd.toFixed(4)} AUD per USD (${S.fx.date}).`;
   try { await refreshCollection(false); } catch (e) { status(e.message); }
   if (!$('#v-collection').hidden) renderCollection();

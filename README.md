@@ -20,6 +20,15 @@ A personal Pokemon TCG app: search any card, add it to your collection, and see 
 - **TCGplayer, Cardmarket and exchange rates** refresh on their own whenever you open the app: any card whose price is more than 20 hours old is fetched again. TCGplayer data in the Pokemon TCG API is itself refreshed once a day, so this is as fresh as the source.
 - **eBay Australia** is fetched by a GitHub Actions job at 6am AEDT every day (`.github/workflows/daily.yml`). It runs on GitHub's servers, so your computer doesn't need to be on, and there's nothing to click. It writes `data/ebay-au.json`, which the app reads.
 
+## Price trend graphs
+
+Each card's detail view and the Collection tab have a stock-style graph with 1, 3, 6 and 12 month ranges. TCGplayer and Cardmarket don't publish price history through their free data, so the history is built up day by day from when you start using the app:
+
+- **In your browser**: every time prices refresh, today's price is saved for your cards and for any card you look at, and your collection's total value is saved too. This needs no setup, but it only fills in on days you open the app and it stays on that device.
+- **On GitHub (recommended)**: the daily 6am job saves today's price for every card in `data/watchlist.json` to `data/history.json`, whether or not you open the app. Keep the watchlist up to date (Settings → Copy eBay watchlist) and the graphs fill in every day.
+
+After a month you'll have a full 1M graph, and after a year the 12M graph.
+
 ## Data sources and their limits
 
 | Source | How the app gets it | Limit |
