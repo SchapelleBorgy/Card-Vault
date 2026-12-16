@@ -45,8 +45,28 @@ function clean(rows, w) {
   return ok;
 }
 
+// Cards from everyone's collections, shared by the app in Firestore (watch/{uid}, readable without signing in).
+async function familyWatch() {
+  const key = process.env.FIREBASE_API_KEY, project = process.env.FIREBASE_PROJECT_ID;
+  if (!key || !project) return [];
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/watch?pageSize=300&key=${key}`);
+    if (!r.ok) { console.log(`Family watchlist: ${r.status} (check the Firestore rules allow reading /watch)`); return []; }
+    const out = [];
+    for (const d of (await r.json()).documents || []) { try { out.push(...JSON.parse(d.fields?.list?.stringValue || '[]')); } catch {} }
+    console.log(`Family watchlist: ${out.length} entries from Firestore`);
+    return out;
+  } catch (e) { console.log('Family watchlist unavailable: ' + e.message); return []; }
+}
+
 async function main() {
-  const watch = JSON.parse(await readFile('data/watchlist.json', 'utf8').catch(() => '[]'));
+  const own = JSON.parse(await readFile('data/watchlist.json', 'utf8').catch(() => '[]'));
+  const seen = new Set(), watch = [];
+  for (const w of [...own, ...(await familyWatch())]) {
+    if (!w?.cardId || !w.name || !w.number) continue;
+    const k = `${w.cardId}|${w.grade || 'Raw'}`; if (seen.has(k)) continue; seen.add(k);
+    watch.push({ ...w, grade: w.grade || 'Raw' });
+  }
   let prev = {}; try { prev = JSON.parse(await readFile(OUT, 'utf8')).items || {}; } catch {}
   if (!ID || !SECRET) { console.log('No EBAY_CLIENT_ID / EBAY_CLIENT_SECRET secrets yet. Skipping eBay.'); return; }
   if (!watch.length) { console.log('data/watchlist.json is empty. Skipping eBay.'); return; }

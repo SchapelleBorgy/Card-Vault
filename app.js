@@ -659,6 +659,26 @@ function saveItem(item) {
   persist();
   if (FB.user) FB.fs.setDoc(FB.fs.doc(FB.db, 'users', FB.user.uid, 'items', item.id), clean(item)).catch(e => cloudMsg('Could not save to the cloud: ' + e.message, true));
 }
+// Share which cards are owned (card and grade only, no prices or names of people) so the daily eBay job
+// prices everyone's cards without anyone copying a watchlist.
+let watchTimer = null, lastWatch = '';
+function pushWatch() {
+  if (!FB.user) return;
+  clearTimeout(watchTimer);
+  watchTimer = setTimeout(() => {
+    const seen = new Set(), list = [];
+    for (const i of S.coll) {
+      const k = i.cardId + '|' + (i.grade || 'Raw'); if (seen.has(k)) continue; seen.add(k);
+      const c = S.cache[i.cardId]?.c || {};
+      list.push({ cardId: i.cardId, grade: i.grade || 'Raw', name: c.name || i.name || '', number: c.number || i.number || '', total: c.set?.total || null });
+    }
+    const json = JSON.stringify(list);
+    if (json === lastWatch) return;
+    lastWatch = json;
+    FB.fs.setDoc(FB.fs.doc(FB.db, 'watch', FB.user.uid), { list: json, updated: FB.fs.serverTimestamp() })
+      .catch(e => console.warn('watchlist', e.message));
+  }, 3000);
+}
 function removeItem(id) {
   S.coll = S.coll.filter(x => x.id !== id); persist();
   if (FB.user) FB.fs.deleteDoc(FB.fs.doc(FB.db, 'users', FB.user.uid, 'items', id)).catch(e => cloudMsg('Could not delete from the cloud: ' + e.message, true));
@@ -711,7 +731,7 @@ function onUser(u) {
         save('cloudUid', u.uid);
       }
     }
-    S.coll = cloud; persist();
+    S.coll = cloud; persist(); pushWatch();
     await refreshCollection(false).catch(() => {});
     if (!$('#v-collection').hidden) renderCollection();
     renderResults();

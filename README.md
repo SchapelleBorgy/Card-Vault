@@ -43,7 +43,7 @@ After a month you'll have a full 1M graph, and after a year the 12M graph.
 
 1. Create a free account at https://developer.ebay.com and make a **Production** keyset. Copy the App ID (Client ID) and Cert ID (Client Secret).
 2. In this repo on GitHub: Settings → Secrets and variables → Actions → New repository secret. Add `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
-3. In the app: Settings → **Copy eBay watchlist**, then paste it into `data/watchlist.json` on GitHub and commit. Do this again whenever you add cards.
+3. Nothing else: once family sharing is on, the app shares which cards everyone owns (card and grade only) and the job prices them all each morning. `data/watchlist.json` can still list extra cards to track.
 4. To get real **sold** prices, apply for Marketplace Insights access from your eBay developer account (Application Growth Check). Without it, the feed shows AU asking prices, which run higher than sold prices.
 
 ## How to keep prices as accurate as possible
@@ -82,6 +82,11 @@ service cloud.firestore {
           'brother2@gmail.com',
           'sisterinlaw@gmail.com'
         ];
+    }
+    // Which cards are owned (card and grade only), so the daily eBay job can price them.
+    match /watch/{uid} {
+      allow read: if true;
+      allow write: if family() && request.auth.uid == uid;
     }
     match /users/{uid} {
       allow read: if family();

@@ -17,6 +17,8 @@ jobs:
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          FIREBASE_API_KEY: AIzaSyBuZEb6FRFgGeCVWNk-wXkJ8z3ETAa8fms
+          FIREBASE_PROJECT_ID: card-vault-3cbf9
         run: node scripts/ebay-au.mjs
       - name: Price history for trend graphs
         env:
