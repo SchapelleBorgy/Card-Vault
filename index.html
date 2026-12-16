@@ -40,11 +40,12 @@
 
   <section id="v-collection" class="view" hidden>
     <div class="summary">
-      <div><span class="muted small">Estimated value (AUD)</span><strong id="tval">$0.00</strong></div>
+      <div><span class="muted small">Estimated value (AUD)</span><strong id="tval">$0.00</strong><span id="tday" class="tday"></span></div>
       <div><span class="muted small">Cost basis</span><strong id="tcost">$0.00</strong></div>
       <div><span class="muted small">Gain / loss</span><strong id="tgain">$0.00</strong></div>
       <div><span class="muted small">Cards</span><strong id="tqty">0</strong></div>
     </div>
+    <div id="movers" class="movers" hidden></div>
     <div class="trend">
       <div class="thd"><h3>Collection value</h3><div id="pranges"></div></div>
       <div id="pchg"></div>
@@ -58,6 +59,7 @@
         <option value="set">Set</option>
         <option value="added">Recently added</option>
         <option value="gain">Biggest gain</option>
+        <option value="move">Biggest move today</option>
       </select>
       <button id="refresh" class="ghost" type="button">Refresh prices now</button>
     </div>

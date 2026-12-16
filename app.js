@@ -69,7 +69,7 @@ const S = {
   fx: load('fx', null),
   ebay: null,
   results: [], page: 1, lastQ: null, range: load('range', 3), hist: null,
-  lhist: load('hist', {}), phist: load('phist', {}),
+  lhist: load('hist', {}), phist: load('phist', {}), ihist: load('ihist', {}),
 };
 
 /* ---------- data sources ---------- */
@@ -333,6 +333,30 @@ function renderResults() {
   }).join('');
 }
 
+/* ---------- daily change ---------- */
+const pricesReady = () => !!(load('lastRefresh', 0) && S.fx?.fetchedAt);
+// Change in one copy's value since the last earlier day we know about.
+function dayDelta(i, est) {
+  if (est == null) return null;
+  const today = localDay();
+  const h = S.ihist[i.id] || {};
+  const prev = Object.keys(h).filter(d => d < today).sort().pop();
+  if (prev) return { d: est - h[prev], since: prev, pct: h[prev] ? (est - h[prev]) / h[prev] * 100 : 0 };
+  const raw = !i.grade || i.grade === 'Raw';
+  if (!raw) return null;
+  const pts = series(i.cardId, i.variant || defaultVariant(S.cache[i.cardId]?.c));
+  const past = pts.filter(p => p[0] < new Date(today + 'T00:00:00'));
+  if (!past.length || !pts.length) return null;
+  const last = pts[pts.length - 1][1], before = past[past.length - 1][1];
+  if (!before || last === undefined || pts[pts.length - 1][0] <= past[past.length - 1][0]) return null;
+  const pct = (last - before) / before * 100;
+  return { d: est - est / (1 + pct / 100), since: localDayOf(past[past.length - 1][0]), pct };
+}
+function localDayOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const sinceTxt = d => { const days = Math.round((new Date(localDay() + 'T12:00:00') - new Date(d + 'T12:00:00')) / DAY); return days <= 1 ? 'since yesterday' : `over ${days} days`; };
+const moveTxt = (d, pct) => `${d >= 0.005 ? '▲' : d <= -0.005 ? '▼' : '■'} ${aud(Math.abs(d))}${pct != null ? ` (${Math.abs(pct).toFixed(1)}%)` : ''}`;
+const moveCls = d => d >= 0.005 ? 'good' : d <= -0.005 ? 'bad' : 'muted';
+
 /* ---------- collection ---------- */
 function persist() { save('collection', S.coll); $('#count').textContent = S.coll.reduce((a, i) => a + (+i.qty || 1), 0); }
 
@@ -342,9 +366,11 @@ function renderCollection() {
     .filter(({ i, p }) => !f || [p.card?.name, p.card?.set?.name, i.notes, i.grade].join(' ').toLowerCase().includes(f));
   const by = $('#csort').value;
   const qty = i => +i.qty || 1;
+  for (const r of rows) r.dd = dayDelta(r.i, r.p.est);
   rows.sort((a, b) => by === 'name' ? (a.p.card?.name || '').localeCompare(b.p.card?.name || '')
     : by === 'set' ? (b.p.card?.set?.date || '').localeCompare(a.p.card?.set?.date || '') || (parseInt(a.p.card?.number) - parseInt(b.p.card?.number))
     : by === 'added' ? b.i.added - a.i.added
+    : by === 'move' ? Math.abs((b.dd?.d ?? 0) * qty(b.i)) - Math.abs((a.dd?.d ?? 0) * qty(a.i))
     : by === 'gain' ? ((b.p.est ?? 0) - (num(b.i.cost) ?? b.p.est ?? 0)) * qty(b.i) - ((a.p.est ?? 0) - (num(a.i.cost) ?? a.p.est ?? 0)) * qty(a.i)
     : (b.p.est ?? 0) * qty(b.i) - (a.p.est ?? 0) * qty(a.i));
 
@@ -356,12 +382,30 @@ function renderCollection() {
   $('#tval').textContent = aud(tv); $('#tcost').textContent = aud(tc); $('#tqty').textContent = tq;
   const g = costed - tc; const ge = $('#tgain'); ge.textContent = (g >= 0 ? '+' : '') + aud(g); ge.className = g >= 0 ? 'good' : 'bad';
 
-  if (S.coll.length && tv > 0 && load('lastRefresh', 0) && S.fx?.fetchedAt) { S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist); }
+  // Daily change: only cards that have a price from an earlier day count, so newly added cards don't look like gains.
+  const all = S.coll.map(i => { const p = priceItem(i); return { i, p, dd: dayDelta(i, p.est) }; });
+  const moved = all.filter(r => r.dd);
+  const td = moved.reduce((a, r) => a + r.dd.d * qty(r.i), 0);
+  const base = moved.reduce((a, r) => a + ((r.p.est ?? 0) - r.dd.d) * qty(r.i), 0);
+  const oldest = moved.map(r => r.dd.since).sort()[0];
+  $('#tday').innerHTML = moved.length ? `<span class="${moveCls(td)}">${moveTxt(td, base ? td / base * 100 : null)}</span> <span class="small">${esc(sinceTxt(oldest))}</span>` : '<span class="small">Daily change shows from tomorrow</span>';
+  const ups = moved.filter(r => r.dd.d >= 0.005).sort((a, b) => b.dd.d * qty(b.i) - a.dd.d * qty(a.i)).slice(0, 3);
+  const downs = moved.filter(r => r.dd.d <= -0.005).sort((a, b) => a.dd.d * qty(a.i) - b.dd.d * qty(b.i)).slice(0, 3);
+  const mv = r => `<li><span>${esc(r.p.card?.name || r.i.name)}${r.i.grade && r.i.grade !== 'Raw' ? ' · ' + esc(r.i.grade) : ''}${qty(r.i) > 1 ? ' ×' + qty(r.i) : ''}</span><b class="${moveCls(r.dd.d)}">${moveTxt(r.dd.d * qty(r.i), r.dd.pct)}</b></li>`;
+  $('#movers').hidden = !moved.length;
+  $('#movers').innerHTML = `<div><h3>Biggest risers</h3>${ups.length ? `<ul>${ups.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div><div><h3>Biggest fallers</h3>${downs.length ? `<ul>${downs.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div>`;
+  if (S.coll.length && tv > 0 && pricesReady()) {
+    S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist);
+    const day = localDay();
+    for (const r of all) if (r.p.est != null) { const h = (S.ihist[r.i.id] ||= {}); h[day] = +r.p.est.toFixed(2); const ks = Object.keys(h).sort(); for (const k of ks.slice(0, Math.max(0, ks.length - 400))) delete h[k]; }
+    const ids = new Set(S.coll.map(i => i.id)); for (const k of Object.keys(S.ihist)) if (!ids.has(k)) delete S.ihist[k];
+    save('ihist', S.ihist);
+  }
   const ppts = inRange(Object.entries(S.phist).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
   $('#pchg').innerHTML = changeLine(ppts);
   $('#pranges').innerHTML = rangeBtns();
   const pc = $('#pchart'); drawChart(pc, ppts); chartRO.observe(pc);
-  $('#clist').innerHTML = rows.length ? rows.map(({ i, p }) => {
+  $('#clist').innerHTML = rows.length ? rows.map(({ i, p, dd }) => {
     const c = p.card || { name: i.name, set: { name: i.setName }, number: i.number, img: i.img };
     const s = p.src;
     const ebayAge = i.ebay ? ago(i.ebayAt) : p.feed ? ago(Date.parse(S.ebay?.updated)) : '';
@@ -371,7 +415,8 @@ function renderCollection() {
       ${cimg({ ...c, id: i.cardId }, { alt: '' })}
       <div>
         <div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.set?.name)} · ${esc(c.number)}</span></div>
-        <div class="small muted">${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · ${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : '<b>' + esc(i.grade) + '</b>'} · qty ${qty(i)}${num(i.cost) != null ? ' · paid ' + aud(num(i.cost)) : ''}</div>
+        <div class="small muted">${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · ${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : '<b>' + esc(i.grade) + '</b>'} · qty ${qty(i)}</div>
+        ${num(i.cost) != null ? (() => { const g = p.est != null ? (p.est - num(i.cost)) * qty(i) : null, pc = num(i.cost) ? ((p.est ?? 0) - num(i.cost)) / num(i.cost) * 100 : 0; return `<div class="small">Paid ${aud(num(i.cost))}${qty(i) > 1 ? ' each' : ''}${i.bought ? ' on ' + esc(new Date(i.bought + 'T12:00:00').toLocaleDateString('en-AU')) : ''}${g != null ? ` · <b class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '▲ +' : '▼ −'}${aud(Math.abs(g))} (${Math.abs(pc).toFixed(1)}%)</b>` : ''}</div>`; })() : `<div class="small muted">Price paid not set · <button class="linkbtn" type="button" data-edit="${esc(i.id)}">add it</button></div>`}
         <div class="srcs">
           <span>TCGplayer <b>${aud(s.tcg)}</b></span>
           <span>Cardmarket <b>${aud(s.cm)}</b></span>
@@ -380,7 +425,7 @@ function renderCollection() {
           <span class="${old(i.collectrAt) ? 'stale' : ''}">Collectr <b>${aud(s.collectr)}</b>${colAge ? ' (' + esc(colAge) + ')' : ''}</span>
         </div>
       </div>
-      <div class="val"><strong>${aud(p.est)}</strong>${qty(i) > 1 ? `<span class="small muted">${aud((p.est ?? 0) * qty(i))} total</span><br>` : ''}<button class="ghost" type="button" data-edit="${esc(i.id)}">Edit</button></div>
+      <div class="val"><strong>${aud(p.est)}</strong>${dd ? `<span class="small ${moveCls(dd.d)} dmove">${moveTxt(dd.d, dd.pct)} ${dd.since && sinceTxt(dd.since) === 'since yesterday' ? 'today' : ''}</span>` : ''}${qty(i) > 1 ? `<span class="small muted">${aud((p.est ?? 0) * qty(i))} total</span><br>` : ''}<button class="ghost" type="button" data-edit="${esc(i.id)}">Edit</button></div>
     </article>`;
   }).join('') : `<p class="muted">${S.coll.length ? 'Nothing matches that filter.' : 'Your collection is empty. Search for a card and add it.'}</p>`;
   const lr = load('lastRefresh', 0);
@@ -416,12 +461,16 @@ function openDialog(item, cardId) {
       </div>
       <div class="muted small">TCGplayer updated ${esc(c.tcg?.updatedAt || '–')}</div></div></div>
     <table class="ptable"><tbody>${rowsT}${rowsC}</tbody></table>
+    <div class="paid">
+      <label class="field"><b>Price I paid (AUD, per card)</b><input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 45.00" value="${esc(item.cost ?? '')}"></label>
+      <label class="field"><b>Date bought</b><input name="bought" type="date" value="${esc(item.bought ?? '')}"></label>
+      <div class="pl" id="pl" aria-live="polite"></div>
+    </div>
     <div class="two">
       <label class="field">Print<select name="variant">${vs.map(v => `<option value="${esc(v)}"${v === item.variant ? ' selected' : ''}>${esc(VARIANT_NAMES[v] || v)}</option>`).join('')}</select></label>
       <label class="field">Grading<select name="grade">${GRADES.map(g => `<option${g === item.grade ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
       <label class="field">Condition (raw cards)<select name="cond">${Object.keys(COND).map(k => `<option value="${k}"${k === item.cond ? ' selected' : ''}>${COND_NAMES[k]}</option>`).join('')}</select></label>
       <label class="field">Quantity<input name="qty" type="number" min="1" step="1" value="${esc(item.qty || 1)}"></label>
-      <label class="field">I paid, per card (AUD)<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(item.cost ?? '')}"></label>
       <label class="field">eBay AU sold price (AUD)<input name="ebay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Median of recent solds" value="${esc(item.ebay ?? '')}"></label>
       <label class="field">Collectr value (AUD)<input name="collectr" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(item.collectr ?? '')}"></label>
       <label class="field">Notes<input name="notes" type="text" value="${esc(item.notes ?? '')}"></label>
@@ -439,7 +488,7 @@ function openDialog(item, cardId) {
     if (dlg.returnValue !== 'ok') return;
     const fd = new FormData(f), now = Date.now();
     const next = { ...item, variant: fd.get('variant'), grade: fd.get('grade'), cond: fd.get('cond'), qty: Math.max(1, parseInt(fd.get('qty')) || 1),
-      cost: num(fd.get('cost')), notes: fd.get('notes') || '', name: c.name, setName: c.set.name, number: c.number, img: c.img };
+      cost: num(fd.get('cost')), bought: fd.get('bought') || '', notes: fd.get('notes') || '', name: c.name, setName: c.set.name, number: c.number, img: c.img };
     const eb = num(fd.get('ebay')), co = num(fd.get('collectr'));
     if (eb !== num(item.ebay)) { next.ebay = eb; next.ebayAt = eb != null ? now : null; }
     if (co !== num(item.collectr)) { next.collectr = co; next.collectrAt = co != null ? now : null; }
@@ -447,6 +496,17 @@ function openDialog(item, cardId) {
     if (ix >= 0) S.coll[ix] = next; else S.coll.push(next);
     persist(); renderCollection(); renderResults();
   };
+  const plUpdate = () => {
+    const fd = new FormData(f);
+    const tmp = { ...item, variant: fd.get('variant'), grade: fd.get('grade'), cond: fd.get('cond'), ebay: fd.get('ebay'), collectr: fd.get('collectr') };
+    const est = priceItem(tmp).est, cost = num(fd.get('cost')), q = Math.max(1, parseInt(fd.get('qty')) || 1);
+    const el = $('#pl');
+    if (cost == null) { el.innerHTML = `<span class="muted">Worth about <b>${aud(est)}</b> each now. Enter what you paid to track your profit.</span>`; return; }
+    if (est == null) { el.innerHTML = '<span class="muted">No current price to compare with yet.</span>'; return; }
+    const g = (est - cost) * q, pc = cost ? (est - cost) / cost * 100 : 0;
+    el.innerHTML = `Worth <b>${aud(est)}</b> each now · <b class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '▲ +' : '▼ −'}${aud(Math.abs(g))} (${Math.abs(pc).toFixed(1)}%)</b>${q > 1 ? ' on ' + q + ' copies' : ''}`;
+  };
+  f.addEventListener('input', plUpdate); plUpdate();
   dlg.returnValue = '';
   dlg.showModal();
 }
@@ -492,9 +552,9 @@ for (const el of [sm, sk, si]) el.addEventListener('change', saveSettings);
 
 $('#exp').addEventListener('click', () => download(`card-vault-${today()}.json`, JSON.stringify({ version: 1, exported: new Date().toISOString(), collection: S.coll }, null, 2), 'application/json'));
 $('#expcsv').addEventListener('click', () => {
-  const h = ['Name', 'Set', 'Number', 'Print', 'Grade', 'Condition', 'Qty', 'Paid AUD', 'TCGplayer AUD', 'Cardmarket AUD', 'eBay AU AUD', 'Collectr AUD', 'Estimate AUD', 'Notes'];
+  const h = ['Name', 'Set', 'Number', 'Print', 'Grade', 'Condition', 'Qty', 'Paid AUD', 'Date bought', 'TCGplayer AUD', 'Cardmarket AUD', 'eBay AU AUD', 'Collectr AUD', 'Estimate AUD', 'Notes'];
   const q = v => { const s = v == null ? '' : typeof v === 'number' ? v.toFixed(2) : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const lines = S.coll.map(i => { const p = priceItem(i), c = p.card || {}; return [c.name || i.name, c.set?.name || i.setName, c.number || i.number, VARIANT_NAMES[i.variant] || i.variant, i.grade, i.cond, i.qty, num(i.cost), p.src.tcg, p.src.cm, p.src.ebay, p.src.collectr, p.est, i.notes].map(q).join(','); });
+  const lines = S.coll.map(i => { const p = priceItem(i), c = p.card || {}; return [c.name || i.name, c.set?.name || i.setName, c.number || i.number, VARIANT_NAMES[i.variant] || i.variant, i.grade, i.cond, i.qty, num(i.cost), i.bought || '', p.src.tcg, p.src.cm, p.src.ebay, p.src.collectr, p.est, i.notes].map(q).join(','); });
   download(`card-vault-${today()}.csv`, [h.join(','), ...lines].join('\n'), 'text/csv');
 });
 $('#expwatch').addEventListener('click', async () => {

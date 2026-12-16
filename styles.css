@@ -104,3 +104,20 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 .chart .hd{fill:var(--card);stroke:var(--ink);stroke-width:2}
 .tip{position:absolute;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;border-radius:8px;padding:4px 8px;pointer-events:none;white-space:pre}
 .nochart{border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:14px}
+.tday{font-weight:800;margin-top:4px}
+.summary div:first-child .tday .good{color:#0b5e2a}.summary div:first-child .tday .bad{color:#9b1c14}.summary div:first-child .tday .small{color:#4a3d00}
+.dmove{display:block;font-weight:800;white-space:nowrap}
+.movers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.movers>div{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.movers h3{margin:0 0 4px;font-size:18px;color:var(--blue)}
+.movers ul{list-style:none;margin:0;padding:0}
+.movers li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:2px dashed var(--line);font-size:14px}
+.movers li:last-child{border-bottom:0}
+.movers li b{white-space:nowrap}
+@media(max-width:600px){.movers{grid-template-columns:minmax(0,1fr)}}
+.paid{background:color-mix(in srgb,var(--yellow) 22%,var(--card));border:2.5px solid var(--yellow);border-radius:14px;padding:4px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.paid .field{color:var(--ink);margin:8px 0 4px}
+.pl{grid-column:1/-1;font-size:14px}
+@media(max-width:420px){.paid{grid-template-columns:minmax(0,1fr)}}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue);font-weight:800;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;cursor:pointer;font-size:inherit;min-height:0}
+@media(max-width:520px){.item{grid-template-columns:64px minmax(0,1fr)}.item img{width:64px}.item .val{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end;text-align:right;border-top:2px dashed var(--line);padding-top:8px}.item .val .dmove{display:inline}}
