@@ -142,3 +142,16 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 @media(max-width:600px){.ptrack img{height:110px}}
 .foot{background:#1b1b1b;color:#bbb;max-width:none}
 .brand{display:flex;flex-direction:column;line-height:1}.brand small{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--yellow);text-shadow:1px 1px 0 var(--red2);margin-top:3px}
+.binders{margin:14px 0 0}
+.btabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.btab{flex:none;border:2.5px solid #1b1b1b;background:var(--card);border-radius:12px 12px 4px 4px;padding:8px 14px;min-height:44px;font-family:"Lilita One",sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1b1b1b;color:var(--ink)}
+.btab span{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;background:var(--line);border-radius:999px;padding:0 7px;margin-left:4px;color:var(--ink)}
+.btab.on{background:var(--blue);color:#fff}.btab.on span{background:#fff;color:var(--blue)}
+.btab.add{border-style:dashed;box-shadow:none;color:var(--blue)}
+.bform{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.bform input{flex:1 1 220px}
+.bmeta{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin:2px 0 4px}
+.bsel{border:2.5px solid var(--line);border-radius:14px;padding:8px 12px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bsel legend{font-weight:800;color:var(--blue);padding:0 4px}
+.chk{display:flex;align-items:center;gap:6px;min-height:36px;font-weight:700}
+.chk input{width:20px;height:20px;min-height:0}
+.bsel input[type=text]{flex:1 1 220px}

@@ -70,6 +70,7 @@ const S = {
   ebay: null,
   results: [], page: 1, lastQ: null, range: load('range', 3), hist: null,
   lhist: load('hist', {}), phist: load('phist', {}), ihist: load('ihist', {}),
+  binders: load('binders', []), binder: '',
 };
 
 /* ---------- data sources ---------- */
@@ -416,10 +417,13 @@ function portfolioSeries(all) {
 /* ---------- collection ---------- */
 function persist() { save('collection', S.coll); $('#count').textContent = S.coll.reduce((a, i) => a + (+i.qty || 1), 0); }
 
-function viewList() { return FB.viewing ? (FB.others[FB.viewing] || []) : S.coll; }
+function fullList() { return FB.viewing ? (FB.others[FB.viewing] || []) : S.coll; }
+function viewBinders() { return FB.viewing ? (FB.people.find(p => p.uid === FB.viewing)?.binders || []) : S.binders; }
+function viewList() { const all = fullList(); return S.binder ? all.filter(i => (i.binders || []).includes(S.binder)) : all; }
 function renderCollection() {
+  if (S.binder && !viewBinders().some(b => b.id === S.binder)) S.binder = '';
   const L = viewList(), mineView = !FB.viewing;
-  renderPeople();
+  renderPeople(); renderBinders();
   const f = $('#cfilter').value.toLowerCase().trim();
   const rows = L.map(i => ({ i, p: priceItem(i) }))
     .filter(({ i, p }) => !f || [p.card?.name, p.card?.set?.name, i.notes, i.grade].join(' ').toLowerCase().includes(f));
@@ -455,14 +459,14 @@ function renderCollection() {
   $('#movers').hidden = !moved.length;
   $('#movers').innerHTML = `<div><h3>Biggest risers</h3>${ups.length ? `<ul>${ups.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div><div><h3>Biggest fallers</h3>${downs.length ? `<ul>${downs.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div>`;
   if (mineView && S.coll.length && tv > 0 && pricesReady()) {
-    S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist);
+    if (!S.binder) { S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist); }
     const day = localDay();
     for (const r of all) if (r.p.est != null) { const h = (S.ihist[r.i.id] ||= {}); h[day] = +r.p.est.toFixed(2); const ks = Object.keys(h).sort(); for (const k of ks.slice(0, Math.max(0, ks.length - 400))) delete h[k]; }
     const ids = new Set(S.coll.map(i => i.id)); for (const k of Object.keys(S.ihist)) if (!ids.has(k)) delete S.ihist[k];
     save('ihist', S.ihist);
   }
   ensureSets(L.map(i => setIdOf(i.cardId)), () => { if (!$('#v-collection').hidden) renderCollection(); });
-  const ppts = inRange(portfolioSeries(all) || Object.entries(mineView ? S.phist : {}).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
+  const ppts = inRange(portfolioSeries(all) || Object.entries(mineView && !S.binder ? S.phist : {}).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
   $('#pchg').innerHTML = changeLine(ppts);
   $('#pranges').innerHTML = rangeBtns();
   const pc = $('#pchart'); drawChart(pc, ppts); chartRO.observe(pc);
@@ -536,6 +540,10 @@ function openDialog(item, cardId) {
       <label class="field">Collectr value (AUD)<input name="collectr" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(item.collectr ?? '')}"></label>
       <label class="field">Notes<input name="notes" type="text" value="${esc(item.notes ?? '')}"></label>
     </div>
+    <fieldset class="bsel"><legend>Binders</legend>
+      ${S.binders.map(b => `<label class="chk"><input type="checkbox" name="binder" value="${esc(b.id)}"${(item.binders || (isNew && S.binder ? [S.binder] : [])).includes(b.id) ? ' checked' : ''}> ${esc(b.name)}</label>`).join('')}
+      <input name="newbinder" type="text" placeholder="${S.binders.length ? 'Or start a new binder…' : 'Put it in a new binder, e.g. National Dex'}" aria-label="New binder name">
+    </fieldset>
     <p class="muted small">Leave the eBay box empty to use the daily eBay feed, if you've set it up. A typed value wins over the feed.</p>
     <div class="dact">
       ${isNew ? '<span></span>' : '<button class="del" type="button" id="dl">Remove</button>'}
@@ -553,6 +561,9 @@ function openDialog(item, cardId) {
     const eb = num(fd.get('ebay')), co = num(fd.get('collectr'));
     if (eb !== num(item.ebay)) { next.ebay = eb; next.ebayAt = eb != null ? now : null; }
     if (co !== num(item.collectr)) { next.collectr = co; next.collectrAt = co != null ? now : null; }
+    next.binders = fd.getAll('binder');
+    const nb = String(fd.get('newbinder') || '').trim();
+    if (nb) { const b = S.binders.find(x => x.name.toLowerCase() === nb.toLowerCase()) || addBinder(nb); if (!next.binders.includes(b.id)) next.binders.push(b.id); }
     saveItem(next); renderCollection(); renderResults();
   };
   const plUpdate = () => {
@@ -741,7 +752,15 @@ function onUser(u) {
     renderResults();
   }, e => cloudMsg(/permission/i.test(e.message) ? notListed() : e.message, true)));
   FB.unsub.push(onSnapshot(collection(FB.db, 'users'), snap => {
-    FB.people = snap.docs.map(d => ({ uid: d.id, name: d.data().name || 'Collector' })).sort((a, b) => a.name.localeCompare(b.name));
+    const parse = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+    FB.people = snap.docs.map(d => ({ uid: d.id, name: d.data().name || 'Collector', binders: parse(d.data().binders) })).sort((a, b) => a.name.localeCompare(b.name));
+    const me = snap.docs.find(d => d.id === u.uid)?.data();
+    if (me && me.binders != null) {
+      const cloud = parse(me.binders), ids = new Set(cloud.map(b => b.id)), extra = S.binders.filter(b => !ids.has(b.id));
+      S.binders = [...cloud, ...extra]; save('binders', S.binders);
+      if (extra.length) saveBinders();
+    } else if (S.binders.length) saveBinders();
+    if (!$('#v-collection').hidden) renderCollection();
     if (!$('#v-collection').hidden) renderPeople();
   }, () => {}));
 }
@@ -815,6 +834,51 @@ async function showCard(id) {
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-fav]'); if (f) return showCard(f.dataset.fav);
   const d = e.target.closest('#parade [data-deco]'); if (d) showCard(d.dataset.deco);
+});
+
+
+/* ---------- binders (sub-collections) ---------- */
+// A binder is a named group inside your collection. A card can be in several binders; "All cards" is the whole portfolio.
+function saveBinders() {
+  save('binders', S.binders);
+  if (FB.user) FB.fs.setDoc(FB.fs.doc(FB.db, 'users', FB.user.uid), { binders: JSON.stringify(S.binders) }, { merge: true }).catch(e => cloudMsg(e.message, true));
+}
+function addBinder(name) { const b = { id: 'b' + uid(), name: name.slice(0, 40) }; S.binders.push(b); saveBinders(); return b; }
+function renderBinders() {
+  const box = $('#binders'); if (!box) return;
+  const L = fullList(), bs = viewBinders(), mine = !FB.viewing;
+  const count = id => L.filter(i => !id || (i.binders || []).includes(id)).reduce((a, i) => a + (+i.qty || 1), 0);
+  const cur = bs.find(b => b.id === S.binder);
+  box.innerHTML = `<div class="btabs">
+      <button type="button" class="btab${!S.binder ? ' on' : ''}" data-binder="">All cards <span>${count('')}</span></button>
+      ${bs.map(b => `<button type="button" class="btab${S.binder === b.id ? ' on' : ''}" data-binder="${esc(b.id)}">${esc(b.name)} <span>${count(b.id)}</span></button>`).join('')}
+      ${mine ? '<button type="button" class="btab add" data-newbinder>+ New binder</button>' : ''}
+    </div>
+    <form class="bform" id="bform" hidden><input name="n" type="text" maxlength="40" placeholder="Binder name, e.g. National Dex" aria-label="Binder name"><button class="primary" type="submit">Create</button><button class="ghost" type="button" data-bcancel>Cancel</button></form>
+    ${mine && cur ? `<div class="bmeta"><span class="muted small">Showing only the "${esc(cur.name)}" binder. Totals and the graph cover just these cards. Cards you add while here go into it.</span>
+      <button class="linkbtn" type="button" data-brename>Rename</button> <button class="linkbtn" type="button" data-bdelete>Delete binder</button></div>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-binder]');
+  if (t) { S.binder = t.dataset.binder; renderCollection(); return; }
+  if (e.target.closest('[data-newbinder]')) { const f = $('#bform'); f.hidden = false; f.dataset.mode = 'new'; f.n.value = ''; f.n.focus(); return; }
+  if (e.target.closest('[data-bcancel]')) { $('#bform').hidden = true; return; }
+  if (e.target.closest('[data-brename]')) { const f = $('#bform'); f.hidden = false; f.dataset.mode = 'rename'; f.n.value = S.binders.find(b => b.id === S.binder)?.name || ''; f.querySelector('.primary').textContent = 'Rename'; f.n.focus(); return; }
+  const del = e.target.closest('[data-bdelete]');
+  if (del) {
+    if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Tap again to delete (cards stay in All cards)'; return; }
+    const id = S.binder; S.binders = S.binders.filter(b => b.id !== id); saveBinders();
+    for (const i of S.coll.filter(i => (i.binders || []).includes(id))) saveItem({ ...i, binders: i.binders.filter(x => x !== id) });
+    S.binder = ''; renderCollection();
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'bform') return;
+  e.preventDefault();
+  const name = e.target.n.value.trim(); if (!name) return;
+  if (e.target.dataset.mode === 'rename') { const b = S.binders.find(x => x.id === S.binder); if (b) { b.name = name.slice(0, 40); saveBinders(); } }
+  else S.binder = (S.binders.find(x => x.name.toLowerCase() === name.toLowerCase()) || addBinder(name)).id;
+  renderCollection();
 });
 
 /* ---------- start ---------- */
