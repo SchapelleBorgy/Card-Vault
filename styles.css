@@ -141,3 +141,4 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 @media(prefers-reduced-motion:reduce){.prow{overflow-x:auto}}
 @media(max-width:600px){.ptrack img{height:110px}}
 .foot{background:#1b1b1b;color:#bbb;max-width:none}
+.brand{display:flex;flex-direction:column;line-height:1}.brand small{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--yellow);text-shadow:1px 1px 0 var(--red2);margin-top:3px}
