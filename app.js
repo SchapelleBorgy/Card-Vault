@@ -204,8 +204,8 @@ function slim(c) {
     img: c.images?.small, imgL: c.images?.large, tcg: c.tcgplayer || null, cm: c.cardmarket || null };
 }
 
-async function refreshCollection(force) {
-  const ids = [...new Set(S.coll.map(i => i.cardId))].filter(id => force || !S.cache[id] || Date.now() - S.cache[id].t > STALE);
+async function refreshCollection(force, list = S.coll) {
+  const ids = [...new Set(list.map(i => i.cardId))].filter(id => force || !S.cache[id] || Date.now() - S.cache[id].t > STALE);
   if (!ids.length) return 0;
   status(`Updating prices for ${ids.length} card${ids.length > 1 ? 's' : ''}…`);
   let done = 0;
@@ -416,9 +416,12 @@ function portfolioSeries(all) {
 /* ---------- collection ---------- */
 function persist() { save('collection', S.coll); $('#count').textContent = S.coll.reduce((a, i) => a + (+i.qty || 1), 0); }
 
+function viewList() { return FB.viewing ? (FB.others[FB.viewing] || []) : S.coll; }
 function renderCollection() {
+  const L = viewList(), mineView = !FB.viewing;
+  renderPeople();
   const f = $('#cfilter').value.toLowerCase().trim();
-  const rows = S.coll.map(i => ({ i, p: priceItem(i) }))
+  const rows = L.map(i => ({ i, p: priceItem(i) }))
     .filter(({ i, p }) => !f || [p.card?.name, p.card?.set?.name, i.notes, i.grade].join(' ').toLowerCase().includes(f));
   const by = $('#csort').value;
   const qty = i => +i.qty || 1;
@@ -431,15 +434,16 @@ function renderCollection() {
     : (b.p.est ?? 0) * qty(b.i) - (a.p.est ?? 0) * qty(a.i));
 
   let tv = 0, tc = 0, tq = 0, costed = 0;
-  for (const { i, p } of S.coll.map(i => ({ i, p: priceItem(i) }))) {
+  for (const { i, p } of L.map(i => ({ i, p: priceItem(i) }))) {
     tv += (p.est ?? 0) * qty(i); tq += qty(i);
     if (num(i.cost) != null) { tc += num(i.cost) * qty(i); costed += (p.est ?? 0) * qty(i); }
   }
   $('#tval').textContent = aud(tv); $('#tcost').textContent = aud(tc); $('#tqty').textContent = tq;
   const g = costed - tc; const ge = $('#tgain'); ge.textContent = (g >= 0 ? '+' : '') + aud(g); ge.className = g >= 0 ? 'good' : 'bad';
+  if (!mineView) { $('#tcost').textContent = 'Private'; ge.textContent = 'Private'; ge.className = 'muted'; }
 
   // Daily change: only cards that have a price from an earlier day count, so newly added cards don't look like gains.
-  const all = S.coll.map(i => { const p = priceItem(i); return { i, p, dd: dayDelta(i, p.est) }; });
+  const all = L.map(i => { const p = priceItem(i); return { i, p, dd: dayDelta(i, p.est) }; });
   const moved = all.filter(r => r.dd);
   const td = moved.reduce((a, r) => a + r.dd.d * qty(r.i), 0);
   const base = moved.reduce((a, r) => a + ((r.p.est ?? 0) - r.dd.d) * qty(r.i), 0);
@@ -450,15 +454,15 @@ function renderCollection() {
   const mv = r => `<li><span>${esc(r.p.card?.name || r.i.name)}${r.i.grade && r.i.grade !== 'Raw' ? ' · ' + esc(r.i.grade) : ''}${qty(r.i) > 1 ? ' ×' + qty(r.i) : ''}</span><b class="${moveCls(r.dd.d)}">${moveTxt(r.dd.d * qty(r.i), r.dd.pct)}</b></li>`;
   $('#movers').hidden = !moved.length;
   $('#movers').innerHTML = `<div><h3>Biggest risers</h3>${ups.length ? `<ul>${ups.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div><div><h3>Biggest fallers</h3>${downs.length ? `<ul>${downs.map(mv).join('')}</ul>` : '<p class="muted small">None today.</p>'}</div>`;
-  if (S.coll.length && tv > 0 && pricesReady()) {
+  if (mineView && S.coll.length && tv > 0 && pricesReady()) {
     S.phist[localDay()] = +tv.toFixed(2); save('phist', S.phist);
     const day = localDay();
     for (const r of all) if (r.p.est != null) { const h = (S.ihist[r.i.id] ||= {}); h[day] = +r.p.est.toFixed(2); const ks = Object.keys(h).sort(); for (const k of ks.slice(0, Math.max(0, ks.length - 400))) delete h[k]; }
     const ids = new Set(S.coll.map(i => i.id)); for (const k of Object.keys(S.ihist)) if (!ids.has(k)) delete S.ihist[k];
     save('ihist', S.ihist);
   }
-  ensureSets(S.coll.map(i => setIdOf(i.cardId)), () => { if (!$('#v-collection').hidden) renderCollection(); });
-  const ppts = inRange(portfolioSeries(all) || Object.entries(S.phist).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
+  ensureSets(L.map(i => setIdOf(i.cardId)), () => { if (!$('#v-collection').hidden) renderCollection(); });
+  const ppts = inRange(portfolioSeries(all) || Object.entries(mineView ? S.phist : {}).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
   $('#pchg').innerHTML = changeLine(ppts);
   $('#pranges').innerHTML = rangeBtns();
   const pc = $('#pchart'); drawChart(pc, ppts); chartRO.observe(pc);
@@ -473,7 +477,7 @@ function renderCollection() {
       <div>
         <div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.set?.name)} · ${esc(c.number)}</span></div>
         <div class="small muted">${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · ${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : '<b>' + esc(i.grade) + '</b>'} · qty ${qty(i)}</div>
-        ${num(i.cost) != null ? (() => { const g = p.est != null ? (p.est - num(i.cost)) * qty(i) : null, pc = num(i.cost) ? ((p.est ?? 0) - num(i.cost)) / num(i.cost) * 100 : 0; return `<div class="small">Paid ${aud(num(i.cost))}${qty(i) > 1 ? ' each' : ''}${i.bought ? ' on ' + esc(new Date(i.bought + 'T12:00:00').toLocaleDateString('en-AU')) : ''}${g != null ? ` · <b class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '▲ +' : '▼ −'}${aud(Math.abs(g))} (${Math.abs(pc).toFixed(1)}%)</b>` : ''}</div>`; })() : `<div class="small muted">Price paid not set · <button class="linkbtn" type="button" data-edit="${esc(i.id)}">add it</button></div>`}
+        ${!mineView ? '' : num(i.cost) != null ? (() => { const g = p.est != null ? (p.est - num(i.cost)) * qty(i) : null, pc = num(i.cost) ? ((p.est ?? 0) - num(i.cost)) / num(i.cost) * 100 : 0; return `<div class="small">Paid ${aud(num(i.cost))}${qty(i) > 1 ? ' each' : ''}${i.bought ? ' on ' + esc(new Date(i.bought + 'T12:00:00').toLocaleDateString('en-AU')) : ''}${g != null ? ` · <b class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '▲ +' : '▼ −'}${aud(Math.abs(g))} (${Math.abs(pc).toFixed(1)}%)</b>` : ''}</div>`; })() : `<div class="small muted">Price paid not set · <button class="linkbtn" type="button" data-edit="${esc(i.id)}">add it</button></div>`}
         <div class="srcs">
           <span>TCGplayer <b>${aud(s.tcg)}</b></span>
           <span>Cardmarket <b>${aud(s.cm)}</b></span>
@@ -482,9 +486,9 @@ function renderCollection() {
           <span class="${old(i.collectrAt) ? 'stale' : ''}">Collectr <b>${aud(s.collectr)}</b>${colAge ? ' (' + esc(colAge) + ')' : ''}</span>
         </div>
       </div>
-      <div class="val"><strong>${aud(p.est)}</strong>${dd ? `<span class="small ${moveCls(dd.d)} dmove">${moveTxt(dd.d, dd.pct)} ${dd.since && sinceTxt(dd.since) === 'since yesterday' ? 'today' : ''}</span>` : ''}${qty(i) > 1 ? `<span class="small muted">${aud((p.est ?? 0) * qty(i))} total</span><br>` : ''}<button class="ghost" type="button" data-edit="${esc(i.id)}">Edit</button></div>
+      <div class="val"><strong>${aud(p.est)}</strong>${dd ? `<span class="small ${moveCls(dd.d)} dmove">${moveTxt(dd.d, dd.pct)} ${dd.since && sinceTxt(dd.since) === 'since yesterday' ? 'today' : ''}</span>` : ''}${qty(i) > 1 ? `<span class="small muted">${aud((p.est ?? 0) * qty(i))} total</span><br>` : ''}${mineView ? `<button class="ghost" type="button" data-edit="${esc(i.id)}">Edit</button>` : ''}</div>
     </article>`;
-  }).join('') : `<p class="muted">${S.coll.length ? 'Nothing matches that filter.' : 'Your collection is empty. Search for a card and add it.'}</p>`;
+  }).join('') : `<p class="muted">${L.length ? 'Nothing matches that filter.' : mineView ? 'Your collection is empty. Search for a card and add it.' : 'Nothing in this collection yet.'}</p>`;
   const lr = load('lastRefresh', 0);
   status(`Prices last updated ${ago(lr)}${S.fx?.date ? ' · exchange rate ' + (S.fx.usd || 0).toFixed(4) + ' AUD per USD (' + S.fx.date + ')' : ''}${S.ebay?.updated ? ' · eBay AU feed ' + ago(Date.parse(S.ebay.updated)) : ''}`);
 }
@@ -540,7 +544,7 @@ function openDialog(item, cardId) {
   const dlg = $('#dlg');
   f.grade.addEventListener('change', () => { $('#ebl').href = ebayUrl(c, f.grade.value); });
   const del = $('#dl');
-  if (del) del.addEventListener('click', () => { S.coll = S.coll.filter(x => x.id !== item.id); persist(); dlg.close(); renderCollection(); renderResults(); });
+  if (del) del.addEventListener('click', () => { removeItem(item.id); dlg.close(); renderCollection(); renderResults(); });
   dlg.onclose = () => {
     if (dlg.returnValue !== 'ok') return;
     const fd = new FormData(f), now = Date.now();
@@ -549,9 +553,7 @@ function openDialog(item, cardId) {
     const eb = num(fd.get('ebay')), co = num(fd.get('collectr'));
     if (eb !== num(item.ebay)) { next.ebay = eb; next.ebayAt = eb != null ? now : null; }
     if (co !== num(item.collectr)) { next.collectr = co; next.collectrAt = co != null ? now : null; }
-    const ix = S.coll.findIndex(x => x.id === item.id);
-    if (ix >= 0) S.coll[ix] = next; else S.coll.push(next);
-    persist(); renderCollection(); renderResults();
+    saveItem(next); renderCollection(); renderResults();
   };
   const plUpdate = () => {
     const fd = new FormData(f);
@@ -632,8 +634,7 @@ $('#imp').addEventListener('change', async e => {
     const items = Array.isArray(j) ? j : j.collection;
     if (!Array.isArray(items)) throw new Error('That file has no collection in it.');
     const have = new Set(S.coll.map(i => i.id)); let added = 0;
-    for (const it of items) if (it && typeof it.cardId === 'string' && !have.has(it.id)) { S.coll.push({ ...it, id: it.id || uid() }); added++; }
-    persist(); msg(`Imported ${added} new entries.`);
+    for (const it of items) if (it && typeof it.cardId === 'string' && !have.has(it.id)) { saveItem({ ...it, id: String(it.id || uid()) }); added++; } msg(`Imported ${added} new entries.`);
     await refreshCollection(false).catch(() => {});
   } catch (err) { msg(err.message, true); }
   e.target.value = '';
@@ -643,6 +644,120 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-range]'); if (!b) return;
   S.range = +b.dataset.range; save('range', S.range);
   if (!$('#v-collection').hidden) renderCollection(); else renderDetail();
+});
+
+
+/* ---------- family sharing (Firebase, optional) ---------- */
+// Each person signs in with Google. Their cards live at users/{uid}/items/{itemId}; family members can read each
+// other's, and only the owner can write. Who counts as family is set in the Firestore rules (see README).
+const FB = { on: false, user: null, viewing: null, people: [], others: {}, unsub: [], otherUnsub: null };
+const FBV = '13.4.0';
+const clean = o => JSON.parse(JSON.stringify(o));
+function saveItem(item) {
+  const ix = S.coll.findIndex(x => x.id === item.id);
+  if (ix >= 0) S.coll[ix] = item; else S.coll.push(item);
+  persist();
+  if (FB.user) FB.fs.setDoc(FB.fs.doc(FB.db, 'users', FB.user.uid, 'items', item.id), clean(item)).catch(e => cloudMsg('Could not save to the cloud: ' + e.message, true));
+}
+function removeItem(id) {
+  S.coll = S.coll.filter(x => x.id !== id); persist();
+  if (FB.user) FB.fs.deleteDoc(FB.fs.doc(FB.db, 'users', FB.user.uid, 'items', id)).catch(e => cloudMsg('Could not delete from the cloud: ' + e.message, true));
+}
+function cloudMsg(t, bad) { const m = $('#cloudmsg'); if (m) { m.textContent = t; m.className = 'small ' + (bad ? 'bad' : 'muted'); } }
+
+async function cloudInit() {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !cfg.apiKey) { renderAccount(); return; }
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FBV}/`;
+    const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+    const a = app.initializeApp(cfg);
+    Object.assign(FB, { on: true, auth: auth.getAuth(a), A: auth, fs, db: fs.getFirestore(a) });
+    auth.getRedirectResult(FB.auth).catch(() => {});
+    auth.onAuthStateChanged(FB.auth, onUser);
+  } catch (e) { console.warn('Firebase', e); FB.on = false; cloudMsg('Family sharing could not load: ' + e.message, true); }
+  renderAccount();
+}
+async function signIn() {
+  const p = new FB.A.GoogleAuthProvider();
+  try { await FB.A.signInWithPopup(FB.auth, p); }
+  catch (e) {
+    if (/popup-blocked|operation-not-supported/.test(e.code || '')) return FB.A.signInWithRedirect(FB.auth, p);
+    if (!/popup-closed|cancelled-popup/.test(e.code || '')) cloudMsg('Sign-in failed: ' + e.message, true);
+  }
+}
+function onUser(u) {
+  FB.unsub.forEach(f => f()); FB.unsub = []; if (FB.otherUnsub) FB.otherUnsub(); FB.otherUnsub = null;
+  FB.user = u; FB.viewing = null; FB.people = []; FB.others = {};
+  renderAccount();
+  if (!u) { if (!$('#v-collection').hidden) renderCollection(); return; }
+  const { doc, setDoc, collection, onSnapshot, writeBatch, serverTimestamp } = FB.fs;
+  setDoc(doc(FB.db, 'users', u.uid), { name: u.displayName || 'Collector', updated: serverTimestamp() }, { merge: true })
+    .catch(e => cloudMsg(/permission/i.test(e.message) ? 'Your Google account is not on the family list yet. Ask James to add your email in Firebase.' : e.message, true));
+  let first = true;
+  FB.unsub.push(onSnapshot(collection(FB.db, 'users', u.uid, 'items'), async snap => {
+    if (first && snap.metadata.fromCache) return;
+    const cloud = snap.docs.map(d => d.data());
+    if (first) {
+      first = false;
+      // First sign-in on this device: send up any cards that are only here.
+      if (load('cloudUid', '') !== u.uid) {
+        const have = new Set(cloud.map(i => i.id)), extra = S.coll.filter(i => !have.has(i.id));
+        if (extra.length) {
+          const b = writeBatch(FB.db); extra.slice(0, 450).forEach(i => b.set(doc(FB.db, 'users', u.uid, 'items', i.id), clean(i)));
+          await b.commit().then(() => cloudMsg(`Uploaded ${extra.length} cards from this device.`)).catch(e => cloudMsg(e.message, true));
+          cloud.push(...extra);
+        }
+        save('cloudUid', u.uid);
+      }
+    }
+    S.coll = cloud; persist();
+    await refreshCollection(false).catch(() => {});
+    if (!$('#v-collection').hidden) renderCollection();
+    renderResults();
+  }, e => cloudMsg(/permission/i.test(e.message) ? 'Your Google account is not on the family list yet. Ask James to add your email in Firebase.' : e.message, true)));
+  FB.unsub.push(onSnapshot(collection(FB.db, 'users'), snap => {
+    FB.people = snap.docs.map(d => ({ uid: d.id, name: d.data().name || 'Collector' })).sort((a, b) => a.name.localeCompare(b.name));
+    if (!$('#v-collection').hidden) renderPeople();
+  }, () => {}));
+}
+function viewPerson(uid) {
+  if (FB.otherUnsub) { FB.otherUnsub(); FB.otherUnsub = null; }
+  FB.viewing = uid && uid !== FB.user?.uid ? uid : null;
+  if (FB.viewing) {
+    const { collection, onSnapshot } = FB.fs;
+    FB.otherUnsub = onSnapshot(collection(FB.db, 'users', FB.viewing, 'items'), async snap => {
+      FB.others[uid] = snap.docs.map(d => d.data());
+      renderCollection();
+      await refreshCollection(false, FB.others[uid]).catch(() => {});
+      if (FB.viewing === uid) renderCollection();
+    }, e => cloudMsg(e.message, true));
+  }
+  renderCollection();
+}
+function renderPeople() {
+  const box = $('#people'); if (!box) return;
+  if (!FB.user) {
+    box.innerHTML = FB.on ? '<span class="muted small">Sign in to sync your collection and see your family\'s.</span> <button class="ghost" type="button" data-signin>Sign in with Google</button>' : '';
+    return;
+  }
+  const me = FB.user.uid;
+  const ppl = [{ uid: me, name: 'My collection' }, ...FB.people.filter(p => p.uid !== me)];
+  box.innerHTML = `<div class="ranges people" role="group" aria-label="Whose collection">${ppl.map(p => `<button type="button" class="rng${(FB.viewing || me) === p.uid ? ' on' : ''}" data-person="${esc(p.uid)}">${esc(p.name)}</button>`).join('')}</div>`;
+}
+function renderAccount() {
+  const box = $('#account'); if (!box) return;
+  if (!window.FIREBASE_CONFIG?.apiKey) { box.innerHTML = '<p class="muted small">Not set up yet. See "Family sharing" in the README.</p>'; return; }
+  if (!FB.on) { box.innerHTML = '<p class="muted small">Loading…</p>'; return; }
+  box.innerHTML = FB.user
+    ? `<p>Signed in as <b>${esc(FB.user.displayName || FB.user.email || 'you')}</b>. Your collection syncs to all your devices and your family can see it (but not what you paid).</p><button class="ghost" type="button" data-signout>Sign out</button>`
+    : `<p class="small">Sign in with Google to keep your collection on every device and see your family's collections.</p><button class="primary" type="button" data-signin>Sign in with Google</button>`;
+  if (!$('#v-collection').hidden) renderPeople();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-signin]')) signIn();
+  else if (e.target.closest('[data-signout]')) FB.A.signOut(FB.auth);
+  else { const b = e.target.closest('[data-person]'); if (b) viewPerson(b.dataset.person); }
 });
 
 /* ---------- start ---------- */
@@ -655,4 +770,5 @@ show(location.hash.slice(1) || 'search');
   if (!$('#v-collection').hidden) renderCollection();
   renderResults();
 })();
+cloudInit();
 }

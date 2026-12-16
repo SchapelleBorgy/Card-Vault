@@ -57,8 +57,50 @@ After a month you'll have a full 1M graph, and after a year the 12M graph.
 7. **Get a free Pokemon TCG API key** (https://dev.pokemontcg.io) if you have more than a few hundred cards, so refreshes don't hit the daily limit.
 8. **Low-value cards (under about $2) are noise.** Bulk sells by the hundred, so don't read much into their single-card price.
 
+## Family sharing (Firebase)
+
+Everyone signs in with Google. Each person's collection syncs across their devices, and family members can view each other's collections from the Collection tab. They see cards and values, not what you paid. Only the owner can change their own collection.
+
+One-time setup (about 10 minutes, free Spark plan, no card needed):
+
+1. Go to https://console.firebase.google.com, click **Create a project**, name it `card-vault`. Google Analytics isn't needed.
+2. **Build → Authentication → Get started → Google → Enable**, pick a support email, Save.
+3. **Authentication → Settings → Authorized domains → Add domain**: `schapelleborgy.github.io`.
+4. **Build → Firestore Database → Create database**, choose location `australia-southeast1` (Sydney), start in **production mode**.
+5. **Firestore → Rules**: paste the rules below, put your family's Gmail addresses in the list, and click **Publish**.
+6. **Project settings (gear) → Your apps → Web (`</>`)**: register an app called `card-vault` (no hosting). Copy the `firebaseConfig` values into `firebase-config.js` in this repo.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function family() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'you@gmail.com',
+          'brother1@gmail.com',
+          'brother2@gmail.com',
+          'sisterinlaw@gmail.com'
+        ];
+    }
+    match /users/{uid} {
+      allow read: if family();
+      allow write: if family() && request.auth.uid == uid;
+      match /items/{itemId} {
+        allow read: if family();
+        allow write: if family() && request.auth.uid == uid;
+      }
+    }
+  }
+}
+```
+
+To add someone later, add their email to the list and Publish again. The values in `firebase-config.js` are meant to be public; the rules are what keep everyone else out.
+
+Note on privacy: the price you paid is hidden in the app when family view your collection, but it is stored in the same place, so a technically minded family member could read it.
+
 ## Hosting
 
-The app is plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it from the `main` branch. Your collection is stored in your browser, not in the repo, so a public repo exposes only the code and the shared eBay price file. Export a backup now and then; clearing browser data clears the collection.
+The app is plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it from the `main` branch. Your collection is stored in your browser (and in your Firebase project once family sharing is on), never in the repo, so the public repo holds only code and price data. Export a backup now and then; clearing browser data clears the collection.
 
 Not affiliated with Nintendo, The Pokemon Company, TCGplayer, eBay or Collectr.

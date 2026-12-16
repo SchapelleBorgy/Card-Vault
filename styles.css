@@ -121,3 +121,5 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 @media(max-width:420px){.paid{grid-template-columns:minmax(0,1fr)}}
 .linkbtn{background:none;border:0;padding:0;color:var(--blue);font-weight:800;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;cursor:pointer;font-size:inherit;min-height:0}
 @media(max-width:520px){.item{grid-template-columns:64px minmax(0,1fr)}.item img{width:64px}.item .val{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end;text-align:right;border-top:2px dashed var(--line);padding-top:8px}.item .val .dmove{display:inline}}
+.peoplebar{margin:18px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.people{overflow-x:auto;max-width:100%}.people .rng{white-space:nowrap;padding:0 14px}
