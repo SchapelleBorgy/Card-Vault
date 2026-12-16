@@ -1,1 +1,29 @@
-{"updated":null,"items":{}}
+{
+ "updated": "2026-12-16T22:15:42.432Z",
+ "items": {
+  "sv3pt5-199|Raw": {
+   "median": 582.7,
+   "low": 477.7,
+   "high": 999.11,
+   "count": 47,
+   "kind": "asking",
+   "query": "Charizard ex 199/165"
+  },
+  "swsh7-215|Raw": {
+   "median": 3253.75,
+   "low": 2610.7,
+   "high": 5210.7,
+   "count": 12,
+   "kind": "asking",
+   "query": "Umbreon VMAX 215/203"
+  },
+  "sv3pt5-199|PSA 10": {
+   "median": 2247.5,
+   "low": 2090,
+   "high": 2904,
+   "count": 10,
+   "kind": "asking",
+   "query": "Charizard ex 199/165 PSA 10"
+  }
+ }
+}
