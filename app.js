@@ -109,9 +109,36 @@ function recordLocal(c) {
   for (const k of Object.keys(h)) { const ks = Object.keys(h[k]).sort(); for (const old of ks.slice(0, Math.max(0, ks.length - 400))) delete h[k][old]; }
   save('hist', S.lhist);
 }
+// Full price history for every card lives on the repo's `history` branch (built daily by GitHub Actions).
+const HBASE = (() => {
+  const m = location.hostname.match(/^([\w-]+)\.github\.io$/), repo = location.pathname.split('/')[1];
+  return `https://raw.githubusercontent.com/${m && repo ? m[1] + '/' + repo : 'SchapelleBorgy/Card-Vault'}/history/h/`;
+})();
+const setIdOf = id => id.slice(0, id.lastIndexOf('-'));
+S.sets = {}; S.fxh = null;
+const loading = {};
+function ensureSets(ids, then) {
+  const need = [...new Set(ids)].filter(sid => sid && !(sid in S.sets) && !loading[sid]);
+  if (!need.length && S.fxh) return;
+  const jobs = need.map(sid => (loading[sid] = fetch(HBASE + 'sets/' + encodeURIComponent(sid) + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.sets[sid] = j; })));
+  if (!S.fxh && !loading.fx) jobs.push(loading.fx = fetch(HBASE + 'fx.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fxh = j || { start: null, aud: [] }; }));
+  if (jobs.length) Promise.all(jobs).then(then);
+}
+function bigSeries(id, key) {
+  const st = S.sets[setIdOf(id)], arr = st?.c?.[id]?.[key];
+  if (!arr || !S.fxh) return [];
+  const out = [], t0 = Date.parse(st.start), f0 = S.fxh.start ? Date.parse(S.fxh.start) : null;
+  for (let k = 0; k < arr.length; k++) {
+    if (arr[k] == null) continue;
+    const t = t0 + k * DAY, fi = f0 != null ? Math.round((t - f0) / DAY) : -1;
+    const rate = (S.fxh.aud[Math.min(Math.max(fi, 0), S.fxh.aud.length - 1)] || 0) / 1e4 || S.fx?.usd || 1.55;
+    out.push([new Date(t).toISOString().slice(0, 10), +(arr[k] / 100 * rate).toFixed(2)]);
+  }
+  return out;
+}
 function series(id, key) {
-  const m = new Map();
-  for (const [d, v] of S.hist?.cards?.[id]?.[key] || []) m.set(d, v);
+  const m = new Map(bigSeries(id, key));
+  for (const [d, v] of S.hist?.cards?.[id]?.[key] || []) if (!m.has(d)) m.set(d, v);
   for (const [d, v] of Object.entries(S.lhist[id]?.[key] || {})) if (!m.has(d)) m.set(d, v);
   return [...m].map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]);
 }
@@ -310,6 +337,7 @@ function renderDetail() {
       <div class="chart" id="dchart"></div>
     </div>`;
   recordLocal(c);
+  ensureSets([setIdOf(c.id)], () => { if (S.sel === c.id) renderDetail(); });
   const pts = inRange(series(c.id, defaultVariant(c)));
   $('#dchg').innerHTML = changeLine(pts);
   const ch = $('#dchart'); drawChart(ch, pts); chartRO.observe(ch);
@@ -357,6 +385,34 @@ const sinceTxt = d => { const days = Math.round((new Date(localDay() + 'T12:00:0
 const moveTxt = (d, pct) => `${d >= 0.005 ? '▲' : d <= -0.005 ? '▼' : '■'} ${aud(Math.abs(d))}${pct != null ? ` (${Math.abs(pct).toFixed(1)}%)` : ''}`;
 const moveCls = d => d >= 0.005 ? 'good' : d <= -0.005 ? 'bad' : 'muted';
 
+// Collection value over time: each card's value today, moved back in time with its TCGplayer price history.
+// Graded cards and cards with no history count at today's value.
+function portfolioSeries(all) {
+  const per = all.map(r => {
+    const raw = !r.i.grade || r.i.grade === 'Raw';
+    const pts = raw ? series(r.i.cardId, r.i.variant || defaultVariant(r.p.card)) : [];
+    return { r, pts, q: +r.i.qty || 1 };
+  });
+  const withH = per.filter(x => x.pts.length >= 2 && x.r.p.est != null);
+  if (!withH.length) return null;
+  const first = Math.min(...withH.map(x => +x.pts[0][0]));
+  const out = [];
+  const idx = withH.map(() => 0);
+  for (let t = first; t <= Date.now(); t += DAY) {
+    let v = 0;
+    for (const x of per) {
+      const est = x.r.p.est ?? 0;
+      const k = withH.indexOf(x);
+      if (k < 0) { v += est * x.q; continue; }
+      const pts = x.pts; while (idx[k] + 1 < pts.length && +pts[idx[k] + 1][0] <= t) idx[k]++;
+      const now = pts[pts.length - 1][1], then = +pts[idx[k]][0] <= t ? pts[idx[k]][1] : pts[0][1];
+      v += now ? est * then / now * x.q : est * x.q;
+    }
+    out.push([new Date(t), +v.toFixed(2)]);
+  }
+  return out;
+}
+
 /* ---------- collection ---------- */
 function persist() { save('collection', S.coll); $('#count').textContent = S.coll.reduce((a, i) => a + (+i.qty || 1), 0); }
 
@@ -401,7 +457,8 @@ function renderCollection() {
     const ids = new Set(S.coll.map(i => i.id)); for (const k of Object.keys(S.ihist)) if (!ids.has(k)) delete S.ihist[k];
     save('ihist', S.ihist);
   }
-  const ppts = inRange(Object.entries(S.phist).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
+  ensureSets(S.coll.map(i => setIdOf(i.cardId)), () => { if (!$('#v-collection').hidden) renderCollection(); });
+  const ppts = inRange(portfolioSeries(all) || Object.entries(S.phist).map(([d, v]) => [new Date(d + 'T12:00:00'), v]).sort((a, b) => a[0] - b[0]));
   $('#pchg').innerHTML = changeLine(ppts);
   $('#pranges').innerHTML = rangeBtns();
   const pc = $('#pchart'); drawChart(pc, ppts); chartRO.observe(pc);

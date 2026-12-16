@@ -43,18 +43,36 @@ async function getJson(url, opts = {}, tries = 5) {
 }
 const readJson = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
 
-// ---------- 1. every English card from the Pokemon TCG API ----------
+// ---------- 1. every English card ----------
+// The card list comes from the Pokemon TCG API's own open data repo on GitHub (reliable, one download),
+// topped up with the newest cards from the API itself when it answers.
 async function allCards() {
-  const out = [];
-  for (let page = 1; ; page++) {
-    const j = await getJson('https://api.pokemontcg.io/v2/cards?' + new URLSearchParams({ page, pageSize: 250, select: 'id,name,number,set,tcgplayer' }),
-      { headers: KEY ? { 'X-Api-Key': KEY } : {} }, 8);
-    out.push(...(j?.data || []));
-    if (!j?.data?.length || out.length >= j.totalCount) break;
-    await sleep(KEY ? 150 : 2100);
+  const dir = '/tmp/ptcg-data';
+  await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
+  const r = await fetch('https://codeload.github.com/PokemonTCG/pokemon-tcg-data/tar.gz/refs/heads/master', { headers: { 'User-Agent': UA } });
+  if (!r.ok) throw new Error('Could not download card data: ' + r.status);
+  await writeFile(`${dir}.tgz`, Buffer.from(await r.arrayBuffer()));
+  execFileSync('tar', ['-xzf', `${dir}.tgz`, '-C', dir, '--strip-components=1']);
+  const sets = new Map((await readJson(`${dir}/sets/en.json`, [])).map(s => [s.id, s]));
+  const out = new Map();
+  for (const f of await readdir(`${dir}/cards/en`)) {
+    const sid = f.replace(/\.json$/, '');
+    for (const c of await readJson(`${dir}/cards/en/${f}`, [])) out.set(c.id, { id: c.id, name: c.name, number: c.number, set: { id: sid, name: sets.get(sid)?.name } });
   }
-  console.log(`Cards: ${out.length}`);
-  return out;
+  console.log(`Cards from data repo: ${out.size}`);
+  try {
+    for (let page = 1; page <= 4; page++) {
+      const j = await getJson('https://api.pokemontcg.io/v2/cards?' + new URLSearchParams({ page, pageSize: 100, orderBy: '-set.releaseDate', select: 'id,name,number,set' }),
+        { headers: KEY ? { 'X-Api-Key': KEY } : {} }, 3);
+      let added = 0;
+      for (const c of j?.data || []) if (!out.has(c.id)) { out.set(c.id, { id: c.id, name: c.name, number: c.number, set: { id: c.set.id, name: c.set.name } }); added++; }
+      if (!added) break;
+      await sleep(2100);
+    }
+  } catch (e) { console.log('Newest-cards top-up skipped: ' + e.message); }
+  for (const c of out.values()) c.tcgplayer = { url: `https://prices.pokemontcg.io/tcgplayer/${c.id}` };
+  console.log(`Cards: ${out.size}`);
+  return [...out.values()];
 }
 
 // ---------- 2. card -> TCGplayer product id ----------
