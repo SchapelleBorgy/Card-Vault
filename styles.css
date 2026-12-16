@@ -73,3 +73,15 @@ dialog::backdrop{background:rgba(10,20,50,.6)}
 .ptable td:last-child{text-align:right;font-weight:800}
 #v-settings{background:var(--card);border:3px solid #1b1b1b;border-radius:20px;padding:4px 20px 20px;margin-top:22px;box-shadow:0 5px 0 #1b1b1b}
 @media(prefers-reduced-motion:no-preference){.tile{transition:transform .15s}.tile:hover{transform:translateY(-4px) rotate(-1deg)}}
+.detail{--t:#b9b2a2;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start;background:linear-gradient(150deg,color-mix(in srgb,var(--t) 25%,var(--card)),var(--card) 50%);border:3px solid #1b1b1b;border-radius:22px;padding:18px;margin:16px 0 6px;box-shadow:0 5px 0 #1b1b1b;scroll-margin-top:110px}
+.detail>img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:14px;border:8px solid var(--yellow);background:color-mix(in srgb,var(--t) 15%,transparent)}
+.dinfo{display:grid;gap:10px;align-content:start}
+.dinfo h2{margin:0;color:var(--ink);font-size:clamp(26px,4vw,38px);line-height:1.05}
+.dinfo .big{font-family:"Lilita One",sans-serif;font-size:clamp(30px,5vw,44px);color:var(--red);line-height:1}
+.dinfo .primary{justify-self:start}
+.own{font-weight:800;border-radius:12px;padding:8px 12px;border:2.5px solid currentColor}
+.own.yes{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.own.no{color:var(--muted);border-style:dashed}
+.tile{cursor:pointer}.tile.sel{outline:4px solid var(--blue);outline-offset:2px}
+.tile:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+@media(max-width:640px){.detail{grid-template-columns:minmax(0,1fr)}.detail>img{max-width:260px;justify-self:center}}

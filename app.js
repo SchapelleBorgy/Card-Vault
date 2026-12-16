@@ -152,6 +152,7 @@ async function search(page = 1) {
     const cards = j.data || [];
     cacheCards(cards);
     S.results.push(...cards.map(c => c.id));
+    if (page === 1) S.sel = S.results[0] || null;
     renderResults();
     const more = j.totalCount > page * 36;
     $('#smore').innerHTML = !S.results.length ? '<span class="muted">No cards found. Try fewer words, or leave out the set.</span>'
@@ -159,18 +160,58 @@ async function search(page = 1) {
   } catch (e) { $('#smore').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 
+function renderDetail() {
+  const box = $('#detail');
+  const c = S.sel && S.cache[S.sel]?.c;
+  if (!c) { box.hidden = true; box.innerHTML = ''; return; }
+  const fx = S.fx || { usd: 1.55, eur: 1.68 };
+  const mine = S.coll.filter(i => i.cardId === c.id);
+  const n = mine.reduce((a, i) => a + (+i.qty || 1), 0);
+  const kinds = [...new Set(mine.map(i => i.grade && i.grade !== 'Raw' ? i.grade : (COND_NAMES[i.cond] || 'Near Mint')))];
+  const val = mine.reduce((a, i) => a + (priceItem(i).est ?? 0) * (+i.qty || 1), 0);
+  const tp = c.tcg?.prices || {}, cm = c.cm?.prices;
+  const feeds = S.ebay?.items ? Object.entries(S.ebay.items).filter(([k]) => k.startsWith(c.id + '|')) : [];
+  const rows = [
+    ...Object.entries(tp).map(([k, v]) => [`TCGplayer ${VARIANT_NAMES[k] || k}`, v.market != null ? v.market * fx.usd : null, v.market != null ? `US$${v.market}` : '']),
+    ...(cm ? [['Cardmarket trend', cm.trendPrice != null ? cm.trendPrice * fx.eur : null, cm.trendPrice != null ? `€${cm.trendPrice}` : ''],
+             ['Cardmarket 30-day average', cm.avg30 != null ? cm.avg30 * fx.eur : null, '']] : []),
+    ...feeds.map(([k, f]) => [`eBay AU ${f.kind === 'sold' ? 'sold' : 'asking'} (${k.split('|')[1]})`, f.median, `${f.count} listings`]),
+  ];
+  const main = tcgUsd(c, defaultVariant(c));
+  box.hidden = false;
+  box.style.setProperty('--t', tcol(c));
+  box.innerHTML = `
+    <img src="${esc(httpsUrl(c.imgL || c.img))}" alt="${esc(c.name)}">
+    <div class="dinfo">
+      <div class="${n ? 'own yes' : 'own no'}">${n
+        ? `In your collection: ${n} ${n > 1 ? 'copies' : 'copy'} (${esc(kinds.join(', '))}), worth about ${aud(val)}`
+        : 'Not in your collection yet'}</div>
+      <h2>${esc(c.name)}</h2>
+      <div class="muted">${esc(c.set.name)} · ${esc(c.number)}${c.set.total ? '/' + esc(c.set.total) : ''}${c.rarity ? ' · ' + esc(c.rarity) : ''}</div>
+      <div class="big">${main != null ? aud(main * fx.usd) : '<span class="muted small">No TCGplayer price</span>'}<span class="muted small"> TCGplayer market, AUD</span></div>
+      ${rows.length ? `<table class="ptable"><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${aud(r[1])} <span class="muted">${esc(r[2])}</span></td></tr>`).join('')}</tbody></table>` : ''}
+      <div class="links">
+        <a href="${esc(ebayUrl(c, 'Raw'))}" target="_blank" rel="noopener">eBay AU sold listings</a>
+        ${httpsUrl(c.tcg?.url) ? `<a href="${esc(c.tcg.url)}" target="_blank" rel="noopener">TCGplayer</a>` : ''}
+        ${httpsUrl(c.cm?.url) ? `<a href="${esc(c.cm.url)}" target="_blank" rel="noopener">Cardmarket</a>` : ''}
+      </div>
+      <button class="primary" type="button" data-add="${esc(c.id)}">${n ? 'Add another copy' : 'Add to collection'}</button>
+    </div>`;
+}
+
 function renderResults() {
+  renderDetail();
   const fx = S.fx || { usd: 1.55 };
   $('#results').innerHTML = S.results.map(id => {
     const c = S.cache[id]?.c; if (!c) return '';
     const u = tcgUsd(c, defaultVariant(c));
     const owned = S.coll.filter(i => i.cardId === id).reduce((a, i) => a + (+i.qty || 1), 0);
-    return `<article class="tile" style="--t:${tcol(c)}">
+    return `<article class="tile${id === S.sel ? ' sel' : ''}" style="--t:${tcol(c)}" data-pick="${esc(id)}" tabindex="0" aria-label="Show ${esc(c.name)} details">
       <div class="thead"><span class="nm">${esc(c.name)}</span>${tname(c) ? `<span class="energy" title="${esc(tname(c))}">${esc(tname(c))}</span>` : ''}</div>
       <img loading="lazy" src="${esc(httpsUrl(c.img))}" alt="${esc(c.name)}">
       <div class="muted small">${esc(c.set.name)} · ${esc(c.number)}${c.set.total ? '/' + esc(c.set.total) : ''}${c.rarity ? ' · ' + esc(c.rarity) : ''}</div>
       <div class="px">${u != null ? aud(u * fx.usd) : '<span class="muted small">No TCGplayer price</span>'}</div>
-      ${owned ? `<div class="small good">You own ${owned}</div>` : ''}
+      <div class="small ${owned ? 'good' : 'muted'}">${owned ? '✔ In your collection (' + owned + ')' : 'Not in your collection'}</div>
       <button class="add" type="button" data-add="${esc(id)}">Add to collection</button>
     </article>`;
   }).join('');
@@ -311,7 +352,10 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'sear
 
 $('#sform').addEventListener('submit', e => { e.preventDefault(); search(1); });
 $('#smore').addEventListener('click', e => { if (e.target.id === 'more') search(S.page + 1); });
-$('#results').addEventListener('click', e => { const id = e.target.dataset?.add; if (id) openDialog(null, id); });
+const pick = id => { S.sel = id; renderResults(); $('#detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+$('#results').addEventListener('click', e => { const id = e.target.dataset?.add; if (id) return openDialog(null, id); const t = e.target.closest('[data-pick]'); if (t) pick(t.dataset.pick); });
+$('#results').addEventListener('keydown', e => { const t = e.target.closest('[data-pick]'); if (t && (e.key === 'Enter' || e.key === ' ') && !e.target.dataset?.add) { e.preventDefault(); pick(t.dataset.pick); } });
+$('#detail').addEventListener('click', e => { const id = e.target.dataset?.add; if (id) openDialog(null, id); });
 $('#clist').addEventListener('click', e => { const id = e.target.dataset?.edit; if (id) openDialog(S.coll.find(i => i.id === id)); });
 $('#cfilter').addEventListener('input', renderCollection);
 $('#csort').addEventListener('change', renderCollection);
