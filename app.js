@@ -233,14 +233,14 @@ async function fetchCardsById(ids) {
     cacheCards(j.data || []); (j.data || []).forEach(recordLocal);
   }
 }
-function matchExtras(all, text, set) {
+function matchExtras(all, text, set, limit = 60) {
   let t = text.replace(/["\\]/g, '').trim().toLowerCase(), num = null;
   const nm = t.match(/(?:^|\s)#?([a-z]{0,4}\d+[a-z]?)(?:\/\s*[a-z]{0,4}\d+)?\s*$/);
   if (nm && t.replace(nm[0], '').trim()) { num = nm[1].replace(/^0+(?=\w)/, ''); t = t.replace(nm[0], '').trim(); }
   const words = t.split(/\s+/).filter(Boolean), st = set.trim().toLowerCase();
   return all.filter(x => words.every(w => x.name.toLowerCase().includes(w))
     && (!num || String(x.number).replace(/^0+(?=\w)/, '').toLowerCase() === num)
-    && (!st || x.set.toLowerCase().includes(st))).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 60);
+    && (!st || x.set.toLowerCase().includes(st))).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, limit);
 }
 
 async function refreshCollection(force, list = S.coll) {
@@ -314,32 +314,45 @@ function buildQuery(text, set) {
   return parts.join(' ');
 }
 
+// Search runs on a local index of every card (fast, and works even when the card API is slow),
+// then loads prices for just the cards on screen.
+let indexP = null;
+function loadIndex() {
+  return indexP ||= fetch('data/index.json').then(r => r.ok ? r.json() : []).catch(() => []).then(rows => rows.map(r => ({
+    id: r[0], name: r[1], number: r[2], setId: r[3], set: r[4], total: r[5], date: (r[6] || '').replace(/\//g, '-'), img: r[7] })));
+}
+function stubCard(x) {
+  return { id: x.id, name: x.name, number: x.number, rarity: '', supertype: '', types: [],
+    set: { id: x.setId, name: x.set, total: x.total, date: x.date }, img: httpsUrl(x.img), imgL: httpsUrl(x.img).replace(/\.png$/, '_hires.png'), tcg: null, cm: null };
+}
 async function search(page = 1) {
   const text = $('#q').value, set = $('#qset').value;
   if (!text.trim() && !set.trim()) return;
-  const q = buildQuery(text, set);
-  S.lastQ = q; S.page = page;
   const box = $('#results');
-  if (page === 1) { box.innerHTML = ''; S.results = []; }
-  $('#smore').innerHTML = '<span class="muted">Searching…</span>';
-  try {
-    const [j, xs] = await Promise.all([
-      api({ q, pageSize: 36, page, orderBy: '-set.releaseDate' }).catch(e => ({ error: e })),
-      page === 1 ? loadExtras().then(all => matchExtras(all, text, set)) : [],
-    ]);
-    if (j.error && !xs.length) throw j.error;
-    const cards = j.data || [];
-    cacheCards(cards);
-    const now = Date.now();
-    for (const x of xs) S.cache[x.id] = { c: extraToCard(x), t: now };
-    // Newest first: extra cards are mostly promos and brand-new releases.
-    S.results.push(...xs.filter(x => (x.date || '') >= (cards[0]?.set?.releaseDate || '').replace(/\//g, '-')).map(x => x.id), ...cards.map(c => c.id), ...xs.filter(x => (x.date || '') < (cards[0]?.set?.releaseDate || '').replace(/\//g, '-')).map(x => x.id));
-    if (page === 1) S.sel = S.results[0] || null;
-    renderResults();
-    const more = (j.totalCount || 0) > page * 36;
-    $('#smore').innerHTML = !S.results.length ? '<span class="muted">No cards found. Try fewer words, or leave out the set.</span>'
-      : more ? '<button class="ghost" id="more" type="button">Show more</button>' : `<span class="muted small">${S.results.length} cards</span>`;
-  } catch (e) { $('#smore').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  if (page === 1) {
+    box.innerHTML = ''; S.results = [];
+    $('#smore').innerHTML = '<span class="muted">Searching…</span>';
+    const [idx, xs] = await Promise.all([loadIndex(), loadExtras()]);
+    // Whole-word matches first ("Mew" before "Mewtwo"), then newest first.
+    const ws = text.toLowerCase().replace(/[^\w\s'-]/g, ' ').split(/\s+/).filter(w => w && !/\d/.test(w)).map(w => new RegExp('(^|[^a-z])' + w.replace(/[^a-z0-9]/g, '') + '([^a-z]|$)', 'i'));
+    const score = x => ws.every(r => r.test(x.name)) ? 0 : 1;
+    S.hits = [...matchExtras(idx, text, set, 5000), ...matchExtras(xs, text, set, 5000)]
+      .sort((a, b) => score(a) - score(b) || (b.date || '').localeCompare(a.date || '') || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }));
+  }
+  S.page = page;
+  const pageHits = (S.hits || []).slice((page - 1) * 36, page * 36);
+  const now = Date.now();
+  const need = pageHits.filter(x => !S.cache[x.id] || now - S.cache[x.id].t > STALE).map(x => x.id);
+  let err = null;
+  try { if (need.length) await fetchCardsById(need); } catch (e) { err = e; }
+  // Anything the price source didn't return still shows, just without prices.
+  for (const x of pageHits) if (!S.cache[x.id]) S.cache[x.id] = { c: x.id.startsWith('tcgp-') ? extraToCard(x) : stubCard(x), t: 0 };
+  S.results.push(...pageHits.map(x => x.id));
+  if (page === 1) S.sel = S.results[0] || null;
+  renderResults();
+  const total = (S.hits || []).length, more = total > page * 36;
+  $('#smore').innerHTML = !total ? '<span class="muted">No cards found. Try fewer words, or leave out the set.</span>'
+    : `${err ? `<span class="bad small">Prices couldn't load right now (${esc(err.message)}). </span>` : ''}${more ? `<button class="ghost" id="more" type="button">Show more (${total - page * 36} left)</button>` : `<span class="muted small">${total} cards</span>`}`;
 }
 
 function renderDetail() {
