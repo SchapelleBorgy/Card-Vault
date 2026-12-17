@@ -221,6 +221,25 @@ let extrasP = null;
 function loadExtras() {
   return extrasP ||= fetch(HBASE + 'extra.json').then(r => r.ok ? r.json() : { cards: [] }).catch(() => ({ cards: [] })).then(j => j.cards || []);
 }
+// Extra cards that are really a card we already have: the same card under a
+// slightly different set name, or a straight reprint (Prize Pack, deck
+// exclusives) that looks the same in search. Variants in brackets stay.
+let xUniqP = null;
+function uniqueExtras() {
+  return xUniqP ||= Promise.all([loadIndex(), loadExtras()]).then(([idx, xs]) => {
+    const nb = n => String(n).split('/')[0].replace(/^0+(?=\w)/, '').toLowerCase();
+    const ns = t => t.toLowerCase().replace(/^(sv|swsh|sm|xy|me|bw|hgss|dp|pl|ex|pop)\s*\d*\s*[:-]\s*/, '')
+      .replace(/\b(promos?|collection|cards?|black star|the|and)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).join(' ');
+    const main = new Map();
+    for (const r of idx) { const k = r.name.toLowerCase() + '|' + nb(r.number); if (!main.has(k)) main.set(k, new Set()); main.get(k).add(ns(r.set)); }
+    const REPRINT = /^(prize pack series cards|deck exclusives)$/i;
+    return xs.filter(x => {
+      const sets = main.get(x.name.toLowerCase() + '|' + nb(x.number));
+      if (!sets) return true;
+      return !(sets.has(ns(x.set)) || REPRINT.test(x.set));
+    });
+  });
+}
 function extraToCard(x) {
   const prices = {};
   for (const [k, v] of Object.entries(x.prices || {})) prices[XSUB[k] || k] = { market: v };
@@ -369,14 +388,19 @@ async function search(page = 1) {
   if (page === 1) {
     box.innerHTML = ''; S.results = [];
     $('#smore').innerHTML = '<span class="muted">Searching…</span>';
-    const [idx, xs] = await Promise.all([loadIndex(), loadExtras()]);
+    const run = S.searchRun = (S.searchRun || 0) + 1;
+    const [idx, xs] = await Promise.all([loadIndex(), uniqueExtras()]);
+    if (run !== S.searchRun) return;
     // Whole-word matches first ("Mew" before "Mewtwo"), then newest first.
     const ws = text.toLowerCase().replace(/[^\w\s'-]/g, ' ').split(/\s+/).filter(w => w && !/\d/.test(w)).map(w => new RegExp('(^|[^a-z])' + w.replace(/[^a-z0-9]/g, '') + '([^a-z]|$)', 'i'));
     const score = x => ws.every(r => r.test(x.name)) ? 0 : 1;
-    S.hits = [...matchExtras(idx, text, set, 5000), ...matchExtras(xs, text, set, 5000)]
+    const seen = new Set();
+    S.hits = [...matchExtras(idx, text, set, 5000), ...matchExtras(xs, text, set, 5000)].filter(x => !seen.has(x.id) && seen.add(x.id))
       .sort((a, b) => score(a) - score(b) || (b.date || '').localeCompare(a.date || '') || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }));
   }
-  S.page = page;
+  if (page > 1 && S.loadingMore) return;
+  const run = S.searchRun;
+  S.page = page; S.loadingMore = page > 1;
   const pageHits = (S.hits || []).slice((page - 1) * 36, page * 36);
   const now = Date.now();
   const need = pageHits.filter(x => !S.cache[x.id] || now - S.cache[x.id].t > STALE).map(x => x.id);
@@ -384,8 +408,10 @@ async function search(page = 1) {
   try { if (need.length) await fetchCardsById(need); } catch (e) { err = e; }
   if (pageHits.some(x => !Object.keys(S.cache[x.id]?.c?.tcg?.prices || {}).length) && !err) err = null;
   // Anything the price source didn't return still shows, just without prices.
+  S.loadingMore = false;
+  if (run !== S.searchRun) return;   // a newer search started while this one loaded
   for (const x of pageHits) if (!S.cache[x.id]) S.cache[x.id] = { c: x.id.startsWith('tcgp-') ? extraToCard(x) : stubCard(x), t: 0 };
-  S.results.push(...pageHits.map(x => x.id));
+  S.results = [...new Set([...S.results, ...pageHits.map(x => x.id)])];
   if (page === 1) S.sel = S.results[0] || null;
   renderResults();
   const total = (S.hits || []).length, more = total > page * 36;
