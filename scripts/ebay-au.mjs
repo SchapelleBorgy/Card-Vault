@@ -147,7 +147,7 @@ async function main() {
         const counts = [];
         for (const c of ['NM', 'LP', 'MP', 'HP']) {
           const sub = trim(ok.filter(r => r.cond === c));
-          if (sub.length >= 2) save(`${w.cardId}|Raw|${c}`, sub, kind, q); else delete items[`${w.cardId}|Raw|${c}`];
+          if (sub.length >= 3) save(`${w.cardId}|Raw|${c}`, sub, kind, q); else delete items[`${w.cardId}|Raw|${c}`];
           counts.push(`${c} ${sub.length}`);
         }
         console.log(`${q}: ${ok.length} usable of ${rows.length} (${kind}) · ${counts.join(', ')}`);
