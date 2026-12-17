@@ -1,21 +1,23 @@
 {
- "updated": "2026-12-16T22:15:42.432Z",
+ "updated": "2026-12-17T00:08:11.710Z",
  "items": {
   "sv3pt5-199|Raw": {
-   "median": 582.7,
-   "low": 477.7,
+   "median": 572.3,
+   "low": 500,
    "high": 999.11,
-   "count": 47,
+   "count": 39,
    "kind": "asking",
-   "query": "Charizard ex 199/165"
+   "query": "Charizard ex 199/165",
+   "mix": true
   },
   "swsh7-215|Raw": {
-   "median": 3253.75,
+   "median": 3200,
    "low": 2610.7,
    "high": 5210.7,
-   "count": 12,
+   "count": 11,
    "kind": "asking",
-   "query": "Umbreon VMAX 215/203"
+   "query": "Umbreon VMAX 215/203",
+   "mix": true
   },
   "sv3pt5-199|PSA 10": {
    "median": 2247.5,
@@ -24,6 +26,22 @@
    "count": 10,
    "kind": "asking",
    "query": "Charizard ex 199/165 PSA 10"
+  },
+  "sv3pt5-199|Raw|NM": {
+   "median": 586.15,
+   "low": 504.2,
+   "high": 741,
+   "count": 14,
+   "kind": "asking",
+   "query": "Charizard ex 199/165"
+  },
+  "sv3pt5-199|Raw|LP": {
+   "median": 780,
+   "low": 560,
+   "high": 999.11,
+   "count": 3,
+   "kind": "asking",
+   "query": "Charizard ex 199/165"
   }
  }
 }
