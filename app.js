@@ -205,17 +205,49 @@ function slim(c) {
     img: c.images?.small, imgL: c.images?.large, tcg: c.tcgplayer || null, cm: c.cardmarket || null };
 }
 
+/* ---------- extra cards (TCGplayer-only: promos, newest releases) ---------- */
+const XSUB = { 'Normal': 'normal', 'Holofoil': 'holofoil', 'Reverse Holofoil': 'reverseHolofoil', '1st Edition Holofoil': '1stEditionHolofoil', '1st Edition': '1stEditionNormal', 'Unlimited': 'unlimited', 'Unlimited Holofoil': 'unlimitedHolofoil' };
+let extrasP = null;
+function loadExtras() {
+  return extrasP ||= fetch(HBASE + 'extra.json').then(r => r.ok ? r.json() : { cards: [] }).catch(() => ({ cards: [] })).then(j => j.cards || []);
+}
+function extraToCard(x) {
+  const prices = {};
+  for (const [k, v] of Object.entries(x.prices || {})) prices[XSUB[k] || k] = { market: v };
+  return { id: x.id, name: x.name, number: x.number, rarity: x.rarity, supertype: '', types: [],
+    set: { id: x.setId, name: x.set, total: x.total, date: (x.date || '').replace(/-/g, '/') },
+    img: httpsUrl(x.img), imgL: httpsUrl(x.img) ? x.img.replace(/_\d+w\.jpg$/, '_400w.jpg') : '', tcg: { url: httpsUrl(x.url), updatedAt: '', prices }, cm: null };
+}
+// Load cards by id from whichever source has them.
+async function fetchCardsById(ids) {
+  const xs = ids.filter(id => id.startsWith('tcgp-')), main = ids.filter(id => !id.startsWith('tcgp-'));
+  if (xs.length) {
+    const all = await loadExtras(), want = new Set(xs), now = Date.now();
+    for (const x of all) if (want.has(x.id)) S.cache[x.id] = { c: extraToCard(x), t: now };
+    save('cards', S.cache);
+    xs.forEach(id => S.cache[id] && recordLocal(S.cache[id].c));
+  }
+  for (let i = 0; i < main.length; i += 40) {
+    const chunk = main.slice(i, i + 40);
+    const j = await api({ q: chunk.map(id => `id:"${id}"`).join(' OR '), pageSize: 250 });
+    cacheCards(j.data || []); (j.data || []).forEach(recordLocal);
+  }
+}
+function matchExtras(all, text, set) {
+  let t = text.replace(/["\\]/g, '').trim().toLowerCase(), num = null;
+  const nm = t.match(/(?:^|\s)#?([a-z]{0,4}\d+[a-z]?)(?:\/\s*[a-z]{0,4}\d+)?\s*$/);
+  if (nm && t.replace(nm[0], '').trim()) { num = nm[1].replace(/^0+(?=\w)/, ''); t = t.replace(nm[0], '').trim(); }
+  const words = t.split(/\s+/).filter(Boolean), st = set.trim().toLowerCase();
+  return all.filter(x => words.every(w => x.name.toLowerCase().includes(w))
+    && (!num || String(x.number).replace(/^0+(?=\w)/, '').toLowerCase() === num)
+    && (!st || x.set.toLowerCase().includes(st))).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 60);
+}
+
 async function refreshCollection(force, list = S.coll) {
   const ids = [...new Set(list.map(i => i.cardId))].filter(id => force || !S.cache[id] || Date.now() - S.cache[id].t > STALE);
   if (!ids.length) return 0;
   status(`Updating prices for ${ids.length} card${ids.length > 1 ? 's' : ''}…`);
-  let done = 0;
-  for (let i = 0; i < ids.length; i += 40) {
-    const chunk = ids.slice(i, i + 40);
-    const j = await api({ q: chunk.map(id => `id:"${id}"`).join(' OR '), pageSize: 250 });
-    cacheCards(j.data || []); (j.data || []).forEach(recordLocal); done += chunk.length;
-    status(`Updated ${done} of ${ids.length}…`);
-  }
+  await fetchCardsById(ids);
   save('lastRefresh', Date.now());
   return ids.length;
 }
@@ -291,13 +323,20 @@ async function search(page = 1) {
   if (page === 1) { box.innerHTML = ''; S.results = []; }
   $('#smore').innerHTML = '<span class="muted">Searching…</span>';
   try {
-    const j = await api({ q, pageSize: 36, page, orderBy: '-set.releaseDate' });
+    const [j, xs] = await Promise.all([
+      api({ q, pageSize: 36, page, orderBy: '-set.releaseDate' }).catch(e => ({ error: e })),
+      page === 1 ? loadExtras().then(all => matchExtras(all, text, set)) : [],
+    ]);
+    if (j.error && !xs.length) throw j.error;
     const cards = j.data || [];
     cacheCards(cards);
-    S.results.push(...cards.map(c => c.id));
+    const now = Date.now();
+    for (const x of xs) S.cache[x.id] = { c: extraToCard(x), t: now };
+    // Newest first: extra cards are mostly promos and brand-new releases.
+    S.results.push(...xs.filter(x => (x.date || '') >= (cards[0]?.set?.releaseDate || '').replace(/\//g, '-')).map(x => x.id), ...cards.map(c => c.id), ...xs.filter(x => (x.date || '') < (cards[0]?.set?.releaseDate || '').replace(/\//g, '-')).map(x => x.id));
     if (page === 1) S.sel = S.results[0] || null;
     renderResults();
-    const more = j.totalCount > page * 36;
+    const more = (j.totalCount || 0) > page * 36;
     $('#smore').innerHTML = !S.results.length ? '<span class="muted">No cards found. Try fewer words, or leave out the set.</span>'
       : more ? '<button class="ghost" id="more" type="button">Show more</button>' : `<span class="muted small">${S.results.length} cards</span>`;
   } catch (e) { $('#smore').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
@@ -837,7 +876,7 @@ function renderDeco() {
 async function showCard(id) {
   show('search');
   try {
-    if (!S.cache[id]) { const j = await api({ q: `id:"${id}"` }); cacheCards(j.data || []); }
+    if (!S.cache[id]) await fetchCardsById([id]);
     if (!S.results.includes(id)) S.results.unshift(id);
     S.sel = id; renderResults();
     $('#detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -969,7 +1008,7 @@ document.addEventListener('click', e => {
   if (c) {
     const id = c.dataset.ccard, mine = S.coll.find(i => i.cardId === id);
     (async () => {
-      try { if (!S.cache[id]) { const j = await api({ q: `id:"${id}"` }); cacheCards(j.data || []); } } catch (err) { console.warn(err); }
+      try { if (!S.cache[id]) await fetchCardsById([id]); } catch (err) { console.warn(err); }
       if (!S.cache[id]) return;
       openDialog(mine || null, id);
     })();

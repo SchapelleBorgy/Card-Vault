@@ -121,7 +121,28 @@ async function tcgcsvToday() {
   let date = iso(Date.now());
   try { const t = await (await fetch('https://tcgcsv.com/last-updated.txt', { headers: { 'User-Agent': UA } })).text(); const d = new Date(t.trim()); if (!isNaN(d)) date = iso(d); } catch {}
   console.log(`tcgcsv: ${groups.length} groups, ${price.size} priced products, dated ${date}`);
-  return { price, groupOf, date };
+  return { price, groupOf, date, groups };
+}
+// Cards TCGplayer lists that the Pokemon TCG data doesn't have (promos, brand-new sets): every single card
+// (a product with a card number) whose product isn't matched to a known card.
+async function buildExtras(today, map) {
+  const mapped = new Set(Object.values(map));
+  const extras = [];
+  for (const g of today.groups) {
+    const prods = (await getJson(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/products`))?.results || [];
+    await sleep(110);
+    for (const p of prods) {
+      const num = (p.extendedData || []).find(e => e.name === 'Number')?.value;
+      if (!num || mapped.has(p.productId)) continue;
+      const prices = today.price.get(p.productId) || {};
+      const rarity = (p.extendedData || []).find(e => e.name === 'Rarity')?.value || '';
+      const name = String(p.name).replace(/\s*-\s*[\w/]+\s*$/, '').trim();
+      extras.push({ id: `tcgp-${g.groupId}-${p.productId}`, pid: p.productId, name, number: String(num).split('/')[0], total: String(num).split('/')[1] || null,
+        rarity, set: g.name, setId: `tcgp-${g.groupId}`, date: (g.publishedOn || '').slice(0, 10), img: p.imageUrl || '', url: p.url || '', prices });
+    }
+  }
+  console.log(`Extra cards from TCGplayer not in the main database: ${extras.length}`);
+  return extras;
 }
 const normNum = s => String(s || '').split('/')[0].trim().replace(/^0+(?=\w)/, '').toLowerCase();
 async function fallbackMatch(cards, map, groupOf) {
@@ -198,6 +219,8 @@ async function main() {
   await buildMap(cards, map);
   const today = await tcgcsvToday();
   await fallbackMatch(cards, map, today.groupOf);
+  const extras = await buildExtras(today, map);
+  for (const x of extras) setOf.set(x.id, x.setId);
   console.log(`Cards matched to TCGplayer: ${Object.keys(map).length} of ${cards.length}`);
 
   // Day grid: from start (oldest kept day) to today.
@@ -229,6 +252,7 @@ async function main() {
   };
   const byProduct = new Map();
   for (const [id, pid] of Object.entries(map)) (byProduct.get(pid) || byProduct.set(pid, []).get(pid)).push(id);
+  for (const x of extras) (byProduct.get(x.pid) || byProduct.set(x.pid, []).get(x.pid)).push(x.id);
   const apply = (date, price) => {
     const idx = dayIdx(start, date);
     for (const [pid, subs] of price) for (const id of byProduct.get(pid) || []) for (const [s, v] of Object.entries(subs)) put(id, s, idx, v);
@@ -265,6 +289,7 @@ async function main() {
   }
   await writeFile(path.join(HDIR, 'fx.json'), JSON.stringify({ start, aud }));
   await writeFile(path.join(HDIR, 'map.json'), JSON.stringify(map));
+  await writeFile(path.join(HDIR, 'extra.json'), JSON.stringify({ date: today.date, cards: extras.map(({ pid, ...x }) => x) }));
   await writeFile(path.join(HDIR, 'meta.json'), JSON.stringify({ start, updated: new Date().toISOString(), days: len, cards: Object.keys(map).length, filled: [...filled].filter(d => d >= start).sort() }));
   console.log(`Wrote ${files} set files covering ${len} days from ${start}.`);
 }
