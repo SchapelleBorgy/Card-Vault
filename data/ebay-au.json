@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T00:08:11.710Z",
+ "updated": "2026-12-17T00:11:04.146Z",
  "items": {
   "sv3pt5-199|Raw": {
    "median": 572.3,
@@ -28,20 +28,36 @@
    "query": "Charizard ex 199/165 PSA 10"
   },
   "sv3pt5-199|Raw|NM": {
-   "median": 586.15,
-   "low": 504.2,
+   "median": 550,
+   "low": 500,
    "high": 741,
-   "count": 14,
+   "count": 27,
    "kind": "asking",
    "query": "Charizard ex 199/165"
   },
   "sv3pt5-199|Raw|LP": {
-   "median": 780,
-   "low": 560,
+   "median": 670,
+   "low": 539.95,
    "high": 999.11,
-   "count": 3,
+   "count": 4,
    "kind": "asking",
    "query": "Charizard ex 199/165"
+  },
+  "swsh7-215|Raw|NM": {
+   "median": 3349.1,
+   "low": 2950,
+   "high": 5210.7,
+   "count": 8,
+   "kind": "asking",
+   "query": "Umbreon VMAX 215/203"
+  },
+  "swsh7-215|Raw|LP": {
+   "median": 2699.99,
+   "low": 2610.7,
+   "high": 2870.7,
+   "count": 3,
+   "kind": "asking",
+   "query": "Umbreon VMAX 215/203"
   }
  }
 }
