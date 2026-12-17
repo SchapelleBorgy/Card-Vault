@@ -26,6 +26,32 @@ async function get(url, tok) {
   return r.json();
 }
 
+// eBay's ungraded card condition (descriptor 40001) to the app's condition codes.
+function condOf(descs) {
+  for (const d of descs || []) {
+    if (d.name !== '40001' && !/card condition/i.test(d.name || '')) continue;
+    for (const v of d.values || []) {
+      const t = `${v.content || ''} ${v.value || ''}`;
+      if (/400010|near mint/i.test(t)) return 'NM';
+      if (/400015|400011|lightly|excellent/i.test(t)) return 'LP';
+      if (/400016|400012|moderately|very good/i.test(t)) return 'MP';
+      if (/400017|400013|heavily|poor/i.test(t)) return 'HP';
+    }
+  }
+  return null;
+}
+function condFromTitle(t) {
+  if (/\b(damaged|dmg|creased|heavily played)\b/i.test(t)) return 'HP';
+  if (/\b(moderately played|mp)\b/i.test(t)) return 'MP';
+  if (/\b(lightly played|lp|played)\b/i.test(t)) return 'LP';
+  if (/\b(nm|near mint|mint|m\/nm|pack fresh)\b/i.test(t)) return 'NM';
+  return null;
+}
+function trim(ok) {
+  if (ok.length < 4) return ok;
+  const m = median(ok.map(r => r.price));
+  return ok.filter(r => r.price >= m * 0.5 && r.price <= m * 2);
+}
 function query(w) {
   const num = w.total ? `${w.number}/${w.total}` : w.number;
   return [w.name, num, w.grade !== 'Raw' ? w.grade : ''].filter(Boolean).join(' ');
@@ -78,29 +104,55 @@ async function main() {
   console.log(canSold ? 'Marketplace Insights access: yes (sold prices).' : 'Marketplace Insights access: no. Using live AU listings (asking prices) instead.');
 
   const items = { ...prev };
-  for (const w of watch) {
-    const key = `${w.cardId}|${w.grade || 'Raw'}`;
-    const q = query(w);
+  // One search per card and grade. Raw cards are then split by eBay's own card condition field
+  // (Near Mint or Better, Lightly Played, Moderately Played, Heavily Played), with the listing title as a fallback.
+  const jobs = new Map();
+  for (const w of watch) { const k = `${w.cardId}|${w.grade || 'Raw'}`; if (!jobs.has(k)) jobs.set(k, w); }
+  const save = (key, ok, kind, q, extra = {}) => {
+    const ps = ok.map(r => r.price);
+    items[key] = { median: +median(ps).toFixed(2), low: Math.min(...ps), high: Math.max(...ps), count: ok.length, kind, query: q, ...extra };
+  };
+  for (const [key, w] of jobs) {
+    const q = query(w), raw = (w.grade || 'Raw') === 'Raw';
     try {
       let rows = [], kind = 'asking';
       if (canSold) {
         try {
           const j = await get('https://api.ebay.com/buy/marketplace_insights/v1_beta/item_sales/search?' + new URLSearchParams({ q, category_ids: CATEGORY, limit: '100', filter: 'itemLocationCountry:AU' }), insightsTok);
-          rows = (j.itemSales || []).filter(s => s.lastSoldPrice?.currency === 'AUD').map(s => ({ title: s.title, price: +s.lastSoldPrice.value, date: s.lastSoldDate }));
+          rows = (j.itemSales || []).filter(s => s.lastSoldPrice?.currency === 'AUD').map(s => ({ id: s.itemId, title: s.title, price: +s.lastSoldPrice.value, date: s.lastSoldDate, cond: condOf(s.conditionDescriptors) }));
           kind = 'sold';
         } catch (e) { if (e.status === 403) { canSold = false; console.log('Insights refused (403). Falling back to listings.'); } else throw e; }
       }
       if (!canSold) {
-        const j = await get('https://api.ebay.com/buy/browse/v1/item_summary/search?' + new URLSearchParams({ q, category_ids: CATEGORY, limit: '100', filter: 'itemLocationCountry:AU,priceCurrency:AUD,buyingOptions:{FIXED_PRICE}' }), browseTok);
-        rows = (j.itemSummaries || []).map(s => ({ title: s.title, price: +s.price?.value }));
+        const filter = `itemLocationCountry:AU,priceCurrency:AUD,buyingOptions:{FIXED_PRICE},conditionIds:{${raw ? 4000 : 2750}}`;
+        const j = await get('https://api.ebay.com/buy/browse/v1/item_summary/search?' + new URLSearchParams({ q, category_ids: CATEGORY, limit: '100', filter }), browseTok);
+        rows = (j.itemSummaries || []).map(s => ({ id: s.itemId, title: s.title, price: +s.price?.value, cond: condOf(s.conditionDescriptors) }));
         kind = 'asking';
       }
-      const ok = clean(rows, w);
-      if (ok.length) {
-        const ps = ok.map(r => r.price);
-        items[key] = { median: +median(ps).toFixed(2), low: Math.min(...ps), high: Math.max(...ps), count: ok.length, kind, query: q };
+      let ok = clean(rows, w);
+      if (raw && ok.length) {
+        // Look up each listing's card condition where the search result didn't include it (20 per call).
+        const need = ok.filter(r => !r.cond && r.id && kind === 'asking').slice(0, 60);
+        for (let i = 0; i < need.length; i += 20) {
+          try {
+            const j = await get('https://api.ebay.com/buy/browse/v1/item/?' + new URLSearchParams({ item_ids: need.slice(i, i + 20).map(r => r.id).join(',') }), browseTok);
+            const by = new Map((j.items || []).map(it => [it.itemId, condOf(it.conditionDescriptors)]));
+            for (const r of need.slice(i, i + 20)) r.cond = by.get(r.id) || null;
+          } catch (e) { console.log(`  condition lookup failed: ${e.message}`); }
+        }
+        for (const r of ok) if (!r.cond) r.cond = condFromTitle(r.title);
+        save(`${w.cardId}|Raw`, ok, kind, q, { mix: true });
+        const counts = [];
+        for (const c of ['NM', 'LP', 'MP', 'HP']) {
+          const sub = trim(ok.filter(r => r.cond === c));
+          if (sub.length >= 2) save(`${w.cardId}|Raw|${c}`, sub, kind, q); else delete items[`${w.cardId}|Raw|${c}`];
+          counts.push(`${c} ${sub.length}`);
+        }
+        console.log(`${q}: ${ok.length} usable of ${rows.length} (${kind}) · ${counts.join(', ')}`);
+      } else {
+        if (ok.length) save(key, ok, kind, q);
+        console.log(`${q}: ${ok.length} usable of ${rows.length} (${kind})`);
       }
-      console.log(`${q}: ${ok.length} usable of ${rows.length} (${kind})`);
     } catch (e) { console.log(`${q}: failed, keeping yesterday's value. ${e.message}`); }
     await new Promise(r => setTimeout(r, 300));
   }

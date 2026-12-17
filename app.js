@@ -229,22 +229,29 @@ function defaultVariant(c) {
 function tcgUsd(c, variant) { const p = c?.tcg?.prices?.[variant] || c?.tcg?.prices?.[defaultVariant(c)]; return p ? (p.market ?? p.mid ?? null) : null; }
 function cmEur(c, variant) { const p = c?.cm?.prices; if (!p) return null; return variant === 'reverseHolofoil' ? (p.reverseHoloTrend ?? p.trendPrice ?? null) : (p.trendPrice ?? p.averageSellPrice ?? null); }
 function ebayFeedFor(item) {
-  const k = item.cardId + '|' + (item.grade || 'Raw');
-  return S.ebay?.items?.[k] || null;
+  const it = S.ebay?.items || {};
+  if (item.grade && item.grade !== 'Raw') { const f = it[item.cardId + '|' + item.grade]; return f ? { ...f, scale: 1 } : null; }
+  // Raw: use listings in the same condition when there are enough, otherwise all raw listings scaled for condition.
+  const cond = item.cond || 'NM', look = cond === 'DMG' ? 'HP' : cond;
+  const exact = it[`${item.cardId}|Raw|${look}`];
+  if (exact) return { ...exact, cond: look, scale: cond === 'DMG' ? COND.DMG / COND.HP : 1 };
+  const any = it[`${item.cardId}|Raw`];
+  return any ? { ...any, cond: null, scale: COND[cond] ?? 1 } : null;
 }
 
 function priceItem(item) {
   const c = S.cache[item.cardId]?.c;
   const fx = S.fx || { usd: 1.55, eur: 1.68 };
   const raw = !item.grade || item.grade === 'Raw';
-  const m = (raw ? (COND[item.cond] ?? 1) : 1) * (1 + (num(S.settings.importPct) || 0) / 100);
+  const cm0 = raw ? (COND[item.cond] ?? 1) : 1;
+  const m = cm0 * (1 + (num(S.settings.importPct) || 0) / 100);
   const u = tcgUsd(c, item.variant), e = cmEur(c, item.variant);
   const feed = ebayFeedFor(item);
   const src = {
     tcg: u != null ? u * fx.usd * m : null,
     cm: e != null ? e * fx.eur * m : null,
-    ebay: num(item.ebay) ?? (feed && feed.kind === 'sold' ? feed.median : null),
-    ebayAsk: feed && feed.kind === 'asking' ? feed.median : null,
+    ebay: num(item.ebay) ?? (feed && feed.kind === 'sold' ? feed.median * feed.scale : null),
+    ebayAsk: feed && feed.kind === 'asking' ? feed.median * feed.scale : null,
     collectr: num(item.collectr),
   };
   // TCGplayer and Cardmarket prices are for raw cards, so they don't count toward a graded card's value.
@@ -422,8 +429,9 @@ function viewBinders() { return FB.viewing ? (FB.people.find(p => p.uid === FB.v
 function viewList() { const all = fullList(); return S.binder ? all.filter(i => (i.binders || []).includes(S.binder)) : all; }
 function renderCollection() {
   if (S.binder && !viewBinders().some(b => b.id === S.binder)) S.binder = '';
-  const L = viewList(), mineView = !FB.viewing;
-  renderPeople(); renderBinders();
+  const vbase = viewList(), mineView = !FB.viewing;
+  const L = vbase.filter(condMatch);
+  renderPeople(); renderBinders(); renderCondFilters(vbase);
   const f = $('#cfilter').value.toLowerCase().trim();
   const rows = L.map(i => ({ i, p: priceItem(i) }))
     .filter(({ i, p }) => !f || [p.card?.name, p.card?.set?.name, i.notes, i.grade].join(' ').toLowerCase().includes(f));
@@ -433,6 +441,7 @@ function renderCollection() {
   rows.sort((a, b) => by === 'name' ? (a.p.card?.name || '').localeCompare(b.p.card?.name || '')
     : by === 'set' ? (b.p.card?.set?.date || '').localeCompare(a.p.card?.set?.date || '') || (parseInt(a.p.card?.number) - parseInt(b.p.card?.number))
     : by === 'added' ? b.i.added - a.i.added
+    : by === 'cond' ? (isRaw(a.i) - isRaw(b.i)) || String(a.i.grade || '').localeCompare(String(b.i.grade || '')) || Object.keys(COND).indexOf(a.i.cond || 'NM') - Object.keys(COND).indexOf(b.i.cond || 'NM')
     : by === 'move' ? Math.abs((b.dd?.d ?? 0) * qty(b.i)) - Math.abs((a.dd?.d ?? 0) * qty(a.i))
     : by === 'gain' ? ((b.p.est ?? 0) - (num(b.i.cost) ?? b.p.est ?? 0)) * qty(b.i) - ((a.p.est ?? 0) - (num(a.i.cost) ?? a.p.est ?? 0)) * qty(a.i)
     : (b.p.est ?? 0) * qty(b.i) - (a.p.est ?? 0) * qty(a.i));
@@ -480,13 +489,13 @@ function renderCollection() {
       ${cimg({ ...c, id: i.cardId }, { alt: '' })}
       <div>
         <div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.set?.name)} · ${esc(c.number)}</span></div>
-        <div class="small muted">${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · ${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : '<b>' + esc(i.grade) + '</b>'} · qty ${qty(i)}</div>
+        <div class="small muted"><span class="cbadge ${p.raw ? 'c-' + esc(i.cond || 'NM') : 'graded'}">${p.raw ? esc(COND_NAMES[i.cond] || 'Near Mint') : esc(i.grade)}</span> ${esc(VARIANT_NAMES[i.variant] || i.variant || '')} · qty ${qty(i)}</div>
         ${!mineView ? '' : num(i.cost) != null ? (() => { const g = p.est != null ? (p.est - num(i.cost)) * qty(i) : null, pc = num(i.cost) ? ((p.est ?? 0) - num(i.cost)) / num(i.cost) * 100 : 0; return `<div class="small">Paid ${aud(num(i.cost))}${qty(i) > 1 ? ' each' : ''}${i.bought ? ' on ' + esc(new Date(i.bought + 'T12:00:00').toLocaleDateString('en-AU')) : ''}${g != null ? ` · <b class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '▲ +' : '▼ −'}${aud(Math.abs(g))} (${Math.abs(pc).toFixed(1)}%)</b>` : ''}</div>`; })() : `<div class="small muted">Price paid not set · <button class="linkbtn" type="button" data-edit="${esc(i.id)}">add it</button></div>`}
         <div class="srcs">
           <span>TCGplayer <b>${aud(s.tcg)}</b></span>
           <span>Cardmarket <b>${aud(s.cm)}</b></span>
           <span class="${old(i.ebayAt) ? 'stale' : ''}">eBay AU sold <b>${aud(s.ebay)}</b>${ebayAge ? ' (' + esc(ebayAge) + ')' : ''}</span>
-          ${s.ebayAsk != null ? `<span>eBay AU asking <b>${aud(s.ebayAsk)}</b></span>` : ''}
+          ${s.ebayAsk != null ? `<span>eBay AU asking${p.feed?.cond ? ' (' + esc(p.feed.cond) + ')' : p.feed && p.raw ? ' (all conditions, adjusted)' : ''} <b>${aud(s.ebayAsk)}</b></span>` : ''}
           <span class="${old(i.collectrAt) ? 'stale' : ''}">Collectr <b>${aud(s.collectr)}</b>${colAge ? ' (' + esc(colAge) + ')' : ''}</span>
         </div>
       </div>
@@ -966,6 +975,40 @@ document.addEventListener('click', e => {
 });
 $('#sfilter').addEventListener('input', () => renderSets());
 $('#sstarted').addEventListener('change', () => renderSets());
+
+
+/* ---------- condition / grading filter ---------- */
+S.cf = { kind: 'all', cond: '', co: '' };
+const isRaw = i => !i.grade || i.grade === 'Raw';
+const company = g => String(g || '').split(' ')[0];
+function condMatch(i) {
+  const f = S.cf;
+  if (f.kind === 'raw') return isRaw(i) && (!f.cond || (i.cond || 'NM') === f.cond);
+  if (f.kind === 'graded') return !isRaw(i) && (!f.co || company(i.grade) === f.co);
+  return true;
+}
+function renderCondFilters(base) {
+  const box = $('#cfilters'); if (!box) return;
+  const q = i => +i.qty || 1, sum = (a) => a.reduce((t, i) => t + q(i), 0), val = a => a.reduce((t, i) => t + (priceItem(i).est ?? 0) * q(i), 0);
+  const raw = base.filter(isRaw), graded = base.filter(i => !isRaw(i));
+  const chip = (attr, v, on, label, n) => `<button type="button" class="rng${on ? ' on' : ''}" ${attr}="${esc(v)}">${esc(label)} <span class="cn">${n}</span></button>`;
+  const conds = Object.keys(COND).filter(k => raw.some(i => (i.cond || 'NM') === k));
+  const cos = [...new Set(graded.map(i => company(i.grade)))].sort();
+  box.innerHTML = `
+    <div class="ranges kinds" role="group" aria-label="Raw or graded">
+      ${chip('data-ckind', 'all', S.cf.kind === 'all', 'All', sum(base))}
+      ${chip('data-ckind', 'raw', S.cf.kind === 'raw', 'Raw', sum(raw))}
+      ${chip('data-ckind', 'graded', S.cf.kind === 'graded', 'Graded', sum(graded))}
+    </div>
+    ${S.cf.kind === 'raw' && conds.length ? `<div class="ranges sub" role="group" aria-label="Condition">${chip('data-ccond', '', !S.cf.cond, 'Any condition', sum(raw))}${conds.map(k => chip('data-ccond', k, S.cf.cond === k, COND_NAMES[k], sum(raw.filter(i => (i.cond || 'NM') === k)))).join('')}</div>` : ''}
+    ${S.cf.kind === 'graded' && cos.length ? `<div class="ranges sub" role="group" aria-label="Grading company">${chip('data-cco', '', !S.cf.co, 'Any company', sum(graded))}${cos.map(k => chip('data-cco', k, S.cf.co === k, k, sum(graded.filter(i => company(i.grade) === k)))).join('')}</div>` : ''}
+    <div class="split small"><span><b>Raw</b> ${sum(raw)} cards · ${aud(val(raw))}</span><span><b>Graded</b> ${sum(graded)} cards · ${aud(val(graded))}</span></div>`;
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-ckind]'); if (k) { S.cf = { kind: k.dataset.ckind, cond: '', co: '' }; renderCollection(); return; }
+  const c = e.target.closest('[data-ccond]'); if (c) { S.cf.cond = c.dataset.ccond; renderCollection(); return; }
+  const o = e.target.closest('[data-cco]'); if (o) { S.cf.co = o.dataset.cco; renderCollection(); }
+});
 
 /* ---------- start ---------- */
 persist();

@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202612162356">
+<link rel="stylesheet" href="styles.css?v=202612170007">
 </head>
 <body>
 <header class="top">
@@ -45,6 +45,7 @@
   <section id="v-collection" class="view" hidden>
     <div id="people" class="peoplebar"></div>
     <div id="binders" class="binders"></div>
+    <div id="cfilters" class="cfilters"></div>
     <div class="summary">
       <div><span class="muted small">Estimated value (AUD)</span><strong id="tval">$0.00</strong><span id="tday" class="tday"></span></div>
       <div><span class="muted small">Cost basis</span><strong id="tcost">$0.00</strong></div>
@@ -66,6 +67,7 @@
         <option value="added">Recently added</option>
         <option value="gain">Biggest gain</option>
         <option value="move">Biggest move today</option>
+        <option value="cond">Condition / grade</option>
       </select>
       <button id="refresh" class="ghost" type="button">Refresh prices now</button>
     </div>
@@ -134,7 +136,7 @@
 
 <section id="parade" class="parade" aria-label="Pokemon from every generation"></section>
 <footer class="wrap muted small foot">Not affiliated with Nintendo, The Pokemon Company, TCGplayer, eBay or Collectr. Prices are estimates.</footer>
-<script src="firebase-config.js?v=202612162356"></script>
-<script src="app.js?v=202612162356"></script>
+<script src="firebase-config.js?v=202612170007"></script>
+<script src="app.js?v=202612170007"></script>
 </body>
 </html>
