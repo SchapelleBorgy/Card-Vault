@@ -93,6 +93,11 @@ async function loadFx(force) {
       save('fx', S.fx); return S.fx;
     } catch (e) { console.warn('fx', u, e); }
   }
+  // Backup: the exchange rate saved by our daily job.
+  try {
+    const j = await (await fetch(HBASE + 'fx.json')).json(), a = (j.aud || []).filter(Boolean);
+    if (a.length) { const usd = a[a.length - 1] / 1e4; S.fx = { usd, eur: usd * 1.08, date: 'daily job rate', fetchedAt: Date.now() }; save('fx', S.fx); return S.fx; }
+  } catch { /* fall through */ }
   if (!S.fx) S.fx = { usd: 1.55, eur: 1.68, date: 'fallback estimate', fetchedAt: 0 };
   return S.fx;
 }
@@ -124,6 +129,11 @@ function ensureSets(ids, then) {
   const jobs = need.map(sid => (loading[sid] = fetch(HBASE + 'sets/' + encodeURIComponent(sid) + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.sets[sid] = j; })));
   if (!S.fxh && !loading.fx) jobs.push(loading.fx = fetch(HBASE + 'fx.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { S.fxh = j || { start: null, aud: [] }; }));
   if (jobs.length) Promise.all(jobs).then(then);
+}
+// Promise form: resolves once the price history for these sets (and exchange rates) has loaded.
+function setsReady(sids) {
+  ensureSets(sids, () => {});
+  return Promise.all([...new Set(sids)].map(sid => loading[sid]).concat(loading.fx || []).filter(Boolean));
 }
 function bigSeries(id, key) {
   const st = S.sets[setIdOf(id)], arr = st?.c?.[id]?.[key];
@@ -227,11 +237,38 @@ async function fetchCardsById(ids) {
     save('cards', S.cache);
     xs.forEach(id => S.cache[id] && recordLocal(S.cache[id].c));
   }
-  for (let i = 0; i < main.length; i += 40) {
-    const chunk = main.slice(i, i + 40);
-    const j = await api({ q: chunk.map(id => `id:"${id}"`).join(' OR '), pageSize: 250 });
-    cacheCards(j.data || []); (j.data || []).forEach(recordLocal);
+  if (!main.length) return;
+  // 1. Our own daily TCGplayer prices (GitHub history branch): always available, no rate limits.
+  const [idx] = await Promise.all([loadIndex(), setsReady(main.map(setIdOf))]);
+  const byId = new Map(idx.map(x => [x.id, x])), now = Date.now();
+  for (const id of main) {
+    const x = byId.get(id); if (!x) continue;
+    const st = S.sets[setIdOf(id)], h = st?.c?.[id], prices = {};
+    let day = '';
+    for (const [v, arr] of Object.entries(h || {})) {
+      for (let k = arr.length - 1; k >= 0; k--) if (arr[k] != null) { prices[v] = { market: arr[k] / 100 }; if (!day) day = new Date(Date.parse(st.start) + k * DAY).toISOString().slice(0, 10); break; }
+    }
+    const prev = S.cache[id]?.c;
+    const c = { ...stubCard(x), ...(prev && prev.cm ? { cm: prev.cm, imgL: prev.imgL } : {}) };
+    c.tcg = { url: `https://prices.pokemontcg.io/tcgplayer/${id}`, updatedAt: day.replace(/-/g, '/'), prices };
+    S.cache[id] = { c, t: now };
+    recordLocal(c);
   }
+  save('cards', S.cache);
+  // 2. The card API adds Cardmarket prices and big images when it answers; it's optional.
+  try {
+    for (let i = 0; i < main.length; i += 40) {
+      const chunk = main.slice(i, i + 40);
+      const j = await Promise.race([api({ q: chunk.map(id => `id:"${id}"`).join(' OR '), pageSize: 250 }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
+      for (const c of j.data || []) {
+        const ours = S.cache[c.id]?.c, slimmed = slim(c);
+        // Keep our TCGplayer prices when the API has none.
+        if (ours?.tcg?.prices && Object.keys(ours.tcg.prices).length && !Object.keys(slimmed.tcg?.prices || {}).length) slimmed.tcg = ours.tcg;
+        S.cache[c.id] = { c: slimmed, t: now };
+      }
+      save('cards', S.cache);
+    }
+  } catch (e) { console.warn('Card API unavailable, using stored prices', e.message); }
 }
 function matchExtras(all, text, set, limit = 60) {
   let t = text.replace(/["\\]/g, '').trim().toLowerCase(), num = null;
@@ -319,10 +356,10 @@ function buildQuery(text, set) {
 let indexP = null;
 function loadIndex() {
   return indexP ||= fetch('data/index.json').then(r => r.ok ? r.json() : []).catch(() => []).then(rows => rows.map(r => ({
-    id: r[0], name: r[1], number: r[2], setId: r[3], set: r[4], total: r[5], date: (r[6] || '').replace(/\//g, '-'), img: r[7] })));
+    id: r[0], name: r[1], number: r[2], setId: r[3], set: r[4], total: r[5], date: (r[6] || '').replace(/\//g, '-'), img: r[7], rarity: r[8] || '', type: r[9] || '' })));
 }
 function stubCard(x) {
-  return { id: x.id, name: x.name, number: x.number, rarity: '', supertype: '', types: [],
+  return { id: x.id, name: x.name, number: x.number, rarity: x.rarity || '', supertype: TYPE[x.type] ? 'Pokémon' : x.type || '', types: TYPE[x.type] ? [x.type] : [],
     set: { id: x.setId, name: x.set, total: x.total, date: x.date }, img: httpsUrl(x.img), imgL: httpsUrl(x.img).replace(/\.png$/, '_hires.png'), tcg: null, cm: null };
 }
 async function search(page = 1) {
@@ -345,6 +382,7 @@ async function search(page = 1) {
   const need = pageHits.filter(x => !S.cache[x.id] || now - S.cache[x.id].t > STALE).map(x => x.id);
   let err = null;
   try { if (need.length) await fetchCardsById(need); } catch (e) { err = e; }
+  if (pageHits.some(x => !Object.keys(S.cache[x.id]?.c?.tcg?.prices || {}).length) && !err) err = null;
   // Anything the price source didn't return still shows, just without prices.
   for (const x of pageHits) if (!S.cache[x.id]) S.cache[x.id] = { c: x.id.startsWith('tcgp-') ? extraToCard(x) : stubCard(x), t: 0 };
   S.results.push(...pageHits.map(x => x.id));

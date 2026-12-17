@@ -12,7 +12,7 @@ for (const s of sets) {
   const num = n => { const m = String(n).match(/\d+/); return m ? +m[0] : 9999; };
   cards.sort((a, b) => num(a.number) - num(b.number) || String(a.number).localeCompare(String(b.number)));
   await writeFile(`data/sets/${s.id}.json`, JSON.stringify(cards.map(c => [c.id, c.name, c.number, c.rarity || '', c.images?.small || '', (c.types || [])[0] || c.supertype || ''])));
-  for (const c of cards) index.push([c.id, c.name, c.number, s.id, s.name, s.printedTotal || cards.length, s.releaseDate, c.images?.small || '']);
+  for (const c of cards) index.push([c.id, c.name, c.number, s.id, s.name, s.printedTotal || cards.length, s.releaseDate, c.images?.small || '', c.rarity || '', (c.types || [])[0] || c.supertype || '']);
   out.push({ id: s.id, name: s.name, series: s.series, printed: s.printedTotal || cards.length, total: cards.length, date: s.releaseDate, logo: s.images?.logo || '', symbol: s.images?.symbol || '' });
 }
 out.sort((a, b) => b.date.localeCompare(a.date));
