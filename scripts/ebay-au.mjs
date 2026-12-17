@@ -104,6 +104,7 @@ async function main() {
   console.log(canSold ? 'Marketplace Insights access: yes (sold prices).' : 'Marketplace Insights access: no. Using live AU listings (asking prices) instead.');
 
   const items = { ...prev };
+  const budget = { lookups: 3500 };
   // One search per card and grade. Raw cards are then split by eBay's own card condition field
   // (Near Mint or Better, Lightly Played, Moderately Played, Heavily Played), with the listing title as a fallback.
   const jobs = new Map();
@@ -131,14 +132,15 @@ async function main() {
       }
       let ok = clean(rows, w);
       if (raw && ok.length) {
-        // Look up each listing's card condition where the search result didn't include it (20 per call).
-        const need = ok.filter(r => !r.cond && r.id && kind === 'asking').slice(0, 60);
-        for (let i = 0; i < need.length; i += 20) {
-          try {
-            const j = await get('https://api.ebay.com/buy/browse/v1/item/?' + new URLSearchParams({ item_ids: need.slice(i, i + 20).map(r => r.id).join(',') }), browseTok);
-            const by = new Map((j.items || []).map(it => [it.itemId, condOf(it.conditionDescriptors)]));
-            for (const r of need.slice(i, i + 20)) r.cond = by.get(r.id) || null;
-          } catch (e) { console.log(`  condition lookup failed: ${e.message}`); }
+        // Look up each listing's card condition where the search result didn't include it.
+        // One call per listing, capped so a big collection stays inside eBay's 5,000 calls a day.
+        const need = ok.filter(r => !r.cond && r.id && kind === 'asking').slice(0, 25);
+        for (const r of need) {
+          if (budget.lookups <= 0) break;
+          budget.lookups--;
+          try { const it = await get('https://api.ebay.com/buy/browse/v1/item/' + encodeURIComponent(r.id), browseTok); r.cond = condOf(it.conditionDescriptors); }
+          catch (e) { if (e.status === 403 || e.status === 429) { budget.lookups = 0; console.log(`  condition lookups stopped: ${e.status}`); } }
+          await new Promise(res => setTimeout(res, 80));
         }
         for (const r of ok) if (!r.cond) r.cond = condFromTitle(r.title);
         save(`${w.cardId}|Raw`, ok, kind, q, { mix: true });
