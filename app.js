@@ -274,7 +274,9 @@ function buildQuery(text, set) {
   let t = text.replace(/["\\]/g, '').trim();
   const nm = t.match(/(?:^|\s)#?([A-Za-z]{0,4}\d+[a-z]?)(?:\/\s*[A-Za-z]{0,4}\d+)?\s*$/);
   if (nm && t.replace(nm[0], '').trim()) { parts.push(`number:"${nm[1]}"`); t = t.replace(nm[0], '').trim(); }
-  if (t) parts.push(`name:"${t}*"`);
+  // Match the words anywhere in the name, so "Charizard" also finds Mega Charizard X ex, Dark Charizard,
+  // Lance's Charizard, Radiant Charizard and so on.
+  if (t) parts.push(...t.split(/\s+/).filter(Boolean).map(w => `name:"*${w}*"`));
   const st = set.replace(/["\\]/g, '').trim();
   if (st) parts.push(`set.name:"*${st}*"`);
   return parts.join(' ');
