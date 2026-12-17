@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T00:11:04.146Z",
+ "updated": "2026-12-17T00:48:38.043Z",
  "items": {
   "sv3pt5-199|Raw": {
    "median": 572.3,
@@ -58,6 +58,91 @@
    "count": 3,
    "kind": "asking",
    "query": "Umbreon VMAX 215/203"
+  },
+  "swshp-SWSH262|Raw": {
+   "median": 143.8,
+   "low": 105,
+   "high": 223.3,
+   "count": 8,
+   "kind": "asking",
+   "query": "Charizard VSTAR SWSH262/307",
+   "mix": true
+  },
+  "swshp-SWSH262|Raw|NM": {
+   "median": 143.8,
+   "low": 105,
+   "high": 223.3,
+   "count": 8,
+   "kind": "asking",
+   "query": "Charizard VSTAR SWSH262/307"
+  },
+  "sv3pt5-171|Raw": {
+   "median": 30.38,
+   "low": 18.66,
+   "high": 49.99,
+   "count": 65,
+   "kind": "asking",
+   "query": "Wartortle 171/165",
+   "mix": true
+  },
+  "sv3pt5-171|Raw|NM": {
+   "median": 31.99,
+   "low": 19.1,
+   "high": 49.99,
+   "count": 47,
+   "kind": "asking",
+   "query": "Wartortle 171/165"
+  },
+  "me3-99|Raw": {
+   "median": 11.16,
+   "low": 6,
+   "high": 13.99,
+   "count": 7,
+   "kind": "asking",
+   "query": "Raticate 99/88",
+   "mix": true
+  },
+  "me3-99|Raw|NM": {
+   "median": 11.16,
+   "low": 6,
+   "high": 13.99,
+   "count": 7,
+   "kind": "asking",
+   "query": "Raticate 99/88"
+  },
+  "sv5-176|Raw": {
+   "median": 44.99,
+   "low": 33.49,
+   "high": 69.6,
+   "count": 43,
+   "kind": "asking",
+   "query": "Arbok 176/162",
+   "mix": true
+  },
+  "sv5-176|Raw|NM": {
+   "median": 44.84,
+   "low": 33.49,
+   "high": 59,
+   "count": 34,
+   "kind": "asking",
+   "query": "Arbok 176/162"
+  },
+  "tcgp-24451-713260|Raw": {
+   "median": 10,
+   "low": 5,
+   "high": 18,
+   "count": 85,
+   "kind": "asking",
+   "query": "Nidorina - 101 (30th Celebration) 101",
+   "mix": true
+  },
+  "tcgp-24451-713260|Raw|NM": {
+   "median": 9.75,
+   "low": 5,
+   "high": 18,
+   "count": 50,
+   "kind": "asking",
+   "query": "Nidorina - 101 (30th Celebration) 101"
   }
  }
 }
