@@ -381,9 +381,10 @@ function stubCard(x) {
   return { id: x.id, name: x.name, number: x.number, rarity: x.rarity || '', supertype: TYPE[x.type] ? 'Pokémon' : x.type || '', types: TYPE[x.type] ? [x.type] : [],
     set: { id: x.setId, name: x.set, total: x.total, date: x.date }, img: httpsUrl(x.img), imgL: httpsUrl(x.img).replace(/\.png$/, '_hires.png'), tcg: null, cm: null };
 }
-async function search(page = 1) {
+async function search(page = 1, preset = null) {
   const text = $('#q').value, set = $('#qset').value;
-  if (!text.trim() && !set.trim()) return;
+  if (!preset && !text.trim() && !set.trim()) return;
+  if (page === 1 && !preset) $('#scanmsg').hidden = true;
   const box = $('#results');
   if (page === 1) {
     box.innerHTML = ''; S.results = [];
@@ -395,7 +396,7 @@ async function search(page = 1) {
     const ws = text.toLowerCase().replace(/[^\w\s'-]/g, ' ').split(/\s+/).filter(w => w && !/\d/.test(w)).map(w => new RegExp('(^|[^a-z])' + w.replace(/[^a-z0-9]/g, '') + '([^a-z]|$)', 'i'));
     const score = x => ws.every(r => r.test(x.name)) ? 0 : 1;
     const seen = new Set();
-    S.hits = [...matchExtras(idx, text, set, 5000), ...matchExtras(xs, text, set, 5000)].filter(x => !seen.has(x.id) && seen.add(x.id))
+    if (preset) S.hits = preset; else S.hits = [...matchExtras(idx, text, set, 5000), ...matchExtras(xs, text, set, 5000)].filter(x => !seen.has(x.id) && seen.add(x.id))
       .sort((a, b) => score(a) - score(b) || (b.date || '').localeCompare(a.date || '') || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }));
   }
   if (page > 1 && S.loadingMore) return;
@@ -625,6 +626,128 @@ function renderCollection() {
 }
 function status(t) { $('#cstatus').textContent = t; }
 
+
+/* ---------- card scanner: reads the name and number on the phone, then matches the card list ---------- */
+let ocrP = null, camStream = null, scanning = false;
+function ocrWorker() {
+  return ocrP ||= new Promise((res, rej) => {
+    if (window.Tesseract) return res();
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js';
+    sc.onload = res; sc.onerror = () => rej(new Error('Could not load the text reader. Check your connection.'));
+    document.head.appendChild(sc);
+  }).then(() => Tesseract.createWorker('eng')).catch(e => { ocrP = null; throw e; });
+}
+async function openScanner() {
+  const d = $('#scan');
+  $('#scanstate').textContent = 'Fill the frame with the card, flat and in good light, then tap Scan.';
+  d.showModal();
+  ocrWorker().catch(() => {});            // start loading the reader while the camera opens
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    $('#scanvid').srcObject = camStream; $('#scango').hidden = false;
+  } catch {
+    $('#scango').hidden = true;
+    $('#scanstate').textContent = "The camera isn't available here. Tap \"Use a photo\" to take or pick a picture of the card instead.";
+  }
+}
+function stopCamera() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $('#scanvid').srcObject = null; }
+function closeScanner() { $('#scan').close(); }
+// Crop a region (fractions of the card) to a big, high-contrast grey canvas for reading.
+function region(src, box, fx, fy, fw, fh) {
+  const sx = box.x + box.w * fx, sy = box.y + box.h * fy, sw = box.w * fw, sh = box.h * fh;
+  const scale = Math.min(3, Math.max(1, 1400 / sw));
+  const c = document.createElement('canvas'); c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.6)';
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+async function scanSource(src, w, h, fromCamera) {
+  if (scanning) return; scanning = true;
+  const st = $('#scanstate');
+  try {
+    st.textContent = 'Reading the card…';
+    // On the camera the card sits inside the on-screen frame; a photo is assumed to be mostly card.
+    let box;
+    if (fromCamera) {
+      const v = $('#scanvid'), f = document.querySelector('.scanframe').getBoundingClientRect(), r = v.getBoundingClientRect();
+      const k = Math.max(r.width / w, r.height / h), ox = (w * k - r.width) / 2, oy = (h * k - r.height) / 2;   // object-fit: cover
+      box = { x: (f.left - r.left + ox) / k, y: (f.top - r.top + oy) / k, w: f.width / k, h: f.height / k };
+    } else {
+      const cw = Math.min(w, h * 63 / 88), ch = cw * 88 / 63;
+      box = { x: (w - cw) / 2, y: (h - ch) / 2, w: cw, h: ch };
+    }
+    const wk = await ocrWorker();
+    const [top, bottom] = [region(src, box, 0, 0, 1, 0.16), region(src, box, 0, 0.84, 1, 0.16)];
+    const nameText = (await wk.recognize(top)).data.text, numText = (await wk.recognize(bottom)).data.text;
+    let res = await matchScan(nameText, numText);
+    if (!res.hits.length && !fromCamera) {   // photo with lots of background: read the whole thing
+      const all = (await wk.recognize(region(src, { x: 0, y: 0, w, h }, 0, 0, 1, 1))).data.text;
+      res = await matchScan(all, all);
+    }
+    if (!res.hits.length) { st.textContent = "Couldn't make out the card. Try again closer, flatter and with less glare, or search by name."; return; }
+    closeScanner();
+    $('#q').value = res.label; $('#qset').value = '';
+    const m = $('#scanmsg'); m.hidden = false;
+    m.textContent = res.exact ? `Scanned: ${res.label}. Best match first; tap another if it's a different version.` : `Scanned: best guesses for "${res.label}". Tap the right one.`;
+    location.hash = '#search';
+    await search(1, res.hits);
+  } catch (e) {
+    st.textContent = 'Scan failed: ' + e.message;
+  } finally { scanning = false; }
+}
+const STOPW = /\b(basic|stage\s*[12i]+|stage|evolves?\s+from|hp|v\s*union|trainer|item|supporter|stadium|tool|energy\s+card|pokemon|pokémon|tera|mega\s+evolution\s+ex)\b/gi;
+function cleanName(t) { return t.replace(STOPW, ' ').replace(/\d+/g, ' ').replace(/[^A-Za-z'\.\- é]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function tri(s) { const t = '  ' + s + ' ', o = new Map(); for (let i = 0; i < t.length - 2; i++) { const g = t.slice(i, i + 3); o.set(g, (o.get(g) || 0) + 1); } return o; }
+function simText(a, b) {          // how much of the card's name appears in what was read (0 to 1)
+  const A = tri(a), B = tri(b); let n = 0, tot = 0;
+  for (const [g, c] of B) { tot += c; n += Math.min(c, A.get(g) || 0); }
+  return tot ? n / tot : 0;
+}
+function readNumber(t) {
+  const s = t.replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, '0').replace(/[Il|](?=\d{1,2}\b)/g, '1');
+  let m = s.match(/\b([A-Z]{0,3}\d{1,3}[a-z]?)\s*\/\s*([A-Z]{0,3}\d{1,3})\b/i);
+  if (m) return { num: m[1], total: m[2] };
+  m = s.match(/\b([A-Z]{0,3}\d{1,3})\s*\//i);          // total cut off or unreadable
+  if (m) return { num: m[1], total: null };
+  m = s.match(/\b(SWSH|SVP|SM|XY|BW|HGSS|DP|SV|MEP)\s*-?\s*(\d{1,3})\b/i);
+  if (m) return { num: m[1].toUpperCase() + m[2].padStart(m[1].toUpperCase() === 'SVP' || m[1].toUpperCase() === 'MEP' ? 3 : 2, '0'), total: null, promo: true };
+  return null;
+}
+async function matchScan(nameText, numText) {
+  const [idx, xs] = await Promise.all([loadIndex(), uniqueExtras()]);
+  const all = [...idx, ...xs];
+  const name = cleanName(nameText), n = readNumber(numText);
+  const z = v => String(v ?? '').replace(/^0+(?=\w)/, '').toUpperCase().replace(/\s/g, '');
+  const score = x => simText(name, x.name.toLowerCase().replace(/\s*\(.*\)/, ''));
+  let pool = [];
+  if (n) {
+    pool = all.filter(x => z(x.number) === z(n.num) && (!n.total || z(x.total) === z(n.total) || !x.total));
+    if (!pool.length && n.total) pool = all.filter(x => z(x.number) === z(n.num));
+  }
+  let ranked;
+  if (pool.length) {
+    ranked = pool.map(x => [x, score(x) + (n.total && z(x.total) === z(n.total) ? 0.3 : 0)]).sort((a, b) => b[1] - a[1]);
+    const best = ranked[0][1];
+    if (name.length >= 3 && best < 0.35) ranked = null;   // number read wrong: fall back to the name
+    else ranked = ranked.filter(r => r[1] >= best - 0.25).slice(0, 12);
+  }
+  const byNumber = pool.length ? pool : null;
+  if (!ranked) {
+    if (name.length < 3) return { hits: [] };
+    // Name only: every printing of the closest name, newest first.
+    const names = new Map();
+    for (const x of all) { const k = x.name.toLowerCase().replace(/\s*\(.*\)/, ''); if (!names.has(k)) names.set(k, simText(name, k) * Math.min(1, k.length / Math.max(4, name.length))); }
+    const top = [...names].sort((a, b) => b[1] - a[1])[0];
+    if (!top || top[1] < 0.5) return byNumber ? { hits: byNumber.slice(0, 12), label: byNumber[0].name, exact: false } : { hits: [] };
+    const hits = all.filter(x => x.name.toLowerCase().replace(/\s*\(.*\)/, '') === top[0])
+      .sort((a, b) => a.id.startsWith('tcgp-') - b.id.startsWith('tcgp-') || (b.date || '').localeCompare(a.date || ''));
+    return { hits, label: hits[0].name.replace(/\s*\(.*\)/, ''), exact: false };
+  }
+  const b = ranked[0][0];
+  return { hits: ranked.map(r => r[0]), label: `${b.name.replace(/\s*\(.*\)|\s+-\s+\w+$/g, '')} ${b.number}${b.total ? '/' + b.total : ''}`, exact: true };
+}
+
 /* ---------- add / edit dialog ---------- */
 function ebayUrl(c, grade) {
   const q = [c.name, c.number + (c.set?.total ? '/' + c.set.total : ''), grade && grade !== 'Raw' ? grade : ''].filter(Boolean).join(' ');
@@ -730,6 +853,16 @@ for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', (
 window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'search'));
 
 $('#sform').addEventListener('submit', e => { e.preventDefault(); search(1); });
+$('#scanbtn').addEventListener('click', openScanner);
+$('#scanclose').addEventListener('click', closeScanner);
+$('#scan').addEventListener('close', stopCamera);
+$('#scango').addEventListener('click', () => { const v = $('#scanvid'); if (v.videoWidth) scanSource(v, v.videoWidth, v.videoHeight, true); });
+$('#scanfile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { scanSource(img, img.naturalWidth, img.naturalHeight, false); URL.revokeObjectURL(img.src); };
+  img.src = URL.createObjectURL(f); e.target.value = '';
+});
 $('#smore').addEventListener('click', e => { if (e.target.id === 'more') search(S.page + 1); });
 const pick = id => { S.sel = id; renderResults(); $('#detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
 $('#results').addEventListener('click', e => { const id = e.target.dataset?.add; if (id) return openDialog(null, id); const t = e.target.closest('[data-pick]'); if (t) pick(t.dataset.pick); });

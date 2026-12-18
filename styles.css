@@ -189,3 +189,18 @@ h2.series{font-size:22px;margin:26px 0 8px}
 .cbadge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:4px;color:#fff;background:#18803c}
 .cbadge.c-LP{background:#5b8f1d}.cbadge.c-MP{background:#c98a00}.cbadge.c-HP{background:#d0550f}.cbadge.c-DMG{background:#b3261e}
 .cbadge.graded{background:#1b1b1b;color:var(--yellow);border:1.5px solid var(--yellow)}
+
+.sform{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto}
+.scanbtn{background:var(--blue,#2a75bb);color:#fff;border:0;border-radius:12px;padding:0 14px;font-weight:800;cursor:pointer;min-height:44px}
+@media(max-width:600px){.sform{grid-template-columns:minmax(0,1fr) auto}.sform #qset{grid-column:1}.scanbtn{grid-row:1;grid-column:2}}
+#scanmsg{margin:4px 0 8px;font-weight:700;color:var(--ink,#1b1b1b)}
+.scan{width:min(480px,96vw);padding:12px;border:0;border-radius:18px}
+.scan::backdrop{background:rgba(0,0,0,.7)}
+.scanhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.scanview{position:relative;aspect-ratio:3/4;background:#000;border-radius:12px;overflow:hidden}
+.scanview video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;aspect-ratio:63/88;border:3px solid var(--yellow,#ffcb05);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scanframe span,.scanframe b{position:absolute;left:0;right:0;font-size:11px;color:#fff;text-align:center;font-weight:700;text-shadow:0 1px 2px #000}
+.scanframe span{top:4px}.scanframe b{bottom:4px}
+.scanbtns{display:flex;gap:8px;justify-content:center}
+.scanfile{display:inline-flex;align-items:center;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;border:2px solid var(--line,#ddd)}
