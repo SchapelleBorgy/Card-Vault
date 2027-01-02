@@ -1,11 +1,11 @@
 {
- "updated": "2027-01-01T00:35:15.425Z",
+ "updated": "2027-01-02T00:58:59.569Z",
  "items": {
   "sv3pt5-199|Raw": {
-   "median": 566.15,
+   "median": 572.3,
    "low": 485,
    "high": 999.11,
-   "count": 34,
+   "count": 35,
    "kind": "asking",
    "query": "Charizard ex 199/165",
    "mix": true
@@ -20,26 +20,26 @@
    "mix": true
   },
   "sv3pt5-199|PSA 10": {
-   "median": 2197.5,
+   "median": 2100,
    "low": 2025,
    "high": 2904,
-   "count": 12,
+   "count": 13,
    "kind": "asking",
    "query": "Charizard ex 199/165 PSA 10"
   },
   "sv3pt5-199|Raw|NM": {
-   "median": 550,
-   "low": 504.2,
-   "high": 741,
-   "count": 21,
+   "median": 550.75,
+   "low": 490,
+   "high": 750,
+   "count": 22,
    "kind": "asking",
    "query": "Charizard ex 199/165"
   },
   "sv3pt5-199|Raw|LP": {
-   "median": 582.7,
+   "median": 571.35,
    "low": 485,
    "high": 999.11,
-   "count": 9,
+   "count": 8,
    "kind": "asking",
    "query": "Charizard ex 199/165"
   },
@@ -78,7 +78,7 @@
   },
   "sv3pt5-171|Raw": {
    "median": 29.99,
-   "low": 17.8,
+   "low": 18.1,
    "high": 49.99,
    "count": 66,
    "kind": "asking",
@@ -86,10 +86,10 @@
    "mix": true
   },
   "sv3pt5-171|Raw|NM": {
-   "median": 29.47,
-   "low": 17.8,
+   "median": 28.95,
+   "low": 18.1,
    "high": 49.99,
-   "count": 48,
+   "count": 47,
    "kind": "asking",
    "query": "Wartortle 171/165"
   },
@@ -128,36 +128,36 @@
    "query": "Arbok 176/162"
   },
   "tcgp-24451-713260|Raw": {
-   "median": 9.2,
+   "median": 9,
    "low": 5,
-   "high": 15,
-   "count": 89,
+   "high": 16.5,
+   "count": 92,
    "kind": "asking",
    "query": "Nidorina - 101 (30th Celebration) 101",
    "mix": true
   },
   "tcgp-24451-713260|Raw|NM": {
-   "median": 8.5,
+   "median": 8.94,
    "low": 5,
-   "high": 15,
-   "count": 63,
+   "high": 16.5,
+   "count": 61,
    "kind": "asking",
    "query": "Nidorina - 101 (30th Celebration) 101"
   },
   "me1-138|Raw": {
-   "median": 33.99,
-   "low": 25,
-   "high": 55,
-   "count": 39,
+   "median": 33.67,
+   "low": 23.37,
+   "high": 57.5,
+   "count": 40,
    "kind": "asking",
    "query": "Vulpix 138/132",
    "mix": true
   },
   "me1-138|Raw|NM": {
    "median": 33.99,
-   "low": 27.2,
-   "high": 55,
-   "count": 31,
+   "low": 23.37,
+   "high": 57.5,
+   "count": 33,
    "kind": "asking",
    "query": "Vulpix 138/132"
   },
@@ -205,27 +205,27 @@
    "query": "Dewgong 97/94"
   },
   "sv5-177|Raw": {
-   "median": 135,
+   "median": 138.5,
    "low": 115,
    "high": 202.1,
-   "count": 41,
+   "count": 39,
    "kind": "asking",
    "query": "Gastly 177/162",
    "mix": true
   },
   "sv5-177|Raw|NM": {
-   "median": 133.2,
+   "median": 135,
    "low": 115,
    "high": 199,
-   "count": 31,
+   "count": 29,
    "kind": "asking",
    "query": "Gastly 177/162"
   },
   "tcgp-24451-659232|Raw": {
    "median": 100,
    "low": 82.32,
-   "high": 129.95,
-   "count": 31,
+   "high": 127.9,
+   "count": 30,
    "kind": "asking",
    "query": "Haunter 027",
    "mix": true
@@ -233,8 +233,8 @@
   "tcgp-24451-659232|Raw|NM": {
    "median": 100,
    "low": 82.32,
-   "high": 129.95,
-   "count": 26,
+   "high": 122.6,
+   "count": 25,
    "kind": "asking",
    "query": "Haunter 027"
   },
@@ -242,16 +242,16 @@
    "median": 90,
    "low": 73.88,
    "high": 135.6,
-   "count": 36,
+   "count": 35,
    "kind": "asking",
    "query": "Drowzee 210/198",
    "mix": true
   },
   "sv1-210|Raw|NM": {
-   "median": 87.73,
+   "median": 88.91,
    "low": 73.88,
    "high": 121.69,
-   "count": 28,
+   "count": 27,
    "kind": "asking",
    "query": "Drowzee 210/198"
   },
@@ -273,19 +273,19 @@
    "query": "Exeggcute 192/191"
   },
   "me1-135|Raw": {
-   "median": 12.18,
-   "low": 7.34,
+   "median": 12.14,
+   "low": 7.32,
    "high": 23.95,
-   "count": 62,
+   "count": 65,
    "kind": "asking",
    "query": "Exeggutor 135/132",
    "mix": true
   },
   "me1-135|Raw|NM": {
    "median": 11.87,
-   "low": 7.34,
+   "low": 7.32,
    "high": 23,
-   "count": 50,
+   "count": 52,
    "kind": "asking",
    "query": "Exeggutor 135/132"
   },
@@ -307,19 +307,19 @@
    "query": "Goldeen 87/84"
   },
   "sv3pt5-179|Raw": {
-   "median": 24.76,
-   "low": 9.99,
+   "median": 24.8,
+   "low": 10,
    "high": 39.95,
-   "count": 73,
+   "count": 68,
    "kind": "asking",
    "query": "Mr. Mime 179/165",
    "mix": true
   },
   "sv3pt5-179|Raw|NM": {
-   "median": 25,
+   "median": 24.99,
    "low": 12.99,
    "high": 39.95,
-   "count": 37,
+   "count": 36,
    "kind": "asking",
    "query": "Mr. Mime 179/165"
   },
@@ -341,8 +341,8 @@
    "query": "Tauros 96/86"
   },
   "sv10-194|Raw": {
-   "median": 52,
-   "low": 35.33,
+   "median": 51.26,
+   "low": 34.95,
    "high": 96.1,
    "count": 64,
    "kind": "asking",
@@ -350,10 +350,10 @@
    "mix": true
   },
   "sv10-194|Raw|NM": {
-   "median": 50,
-   "low": 36.85,
+   "median": 50.26,
+   "low": 34.95,
    "high": 96.1,
-   "count": 43,
+   "count": 44,
    "kind": "asking",
    "query": "Misty's Lapras 194/182"
   },
@@ -384,10 +384,10 @@
    "mix": true
   },
   "sv9-161|Raw|NM": {
-   "median": 38.91,
+   "median": 38.95,
    "low": 27,
    "high": 75,
-   "count": 60,
+   "count": 59,
    "kind": "asking",
    "query": "Articuno 161/159"
   },
@@ -409,36 +409,36 @@
    "query": "Galarian Articuno SWSH282/307"
   },
   "sm115-44|Raw": {
-   "median": 85.5,
+   "median": 85.17,
    "low": 49.99,
    "high": 160,
-   "count": 21,
+   "count": 22,
    "kind": "asking",
    "query": "Moltres & Zapdos & Articuno-GX 44/68",
    "mix": true
   },
   "sm115-44|Raw|NM": {
-   "median": 87.42,
+   "median": 84.85,
    "low": 49.99,
    "high": 160,
-   "count": 18,
+   "count": 19,
    "kind": "asking",
    "query": "Moltres & Zapdos & Articuno-GX 44/68"
   },
   "sm115-69|Raw": {
-   "median": 78.48,
+   "median": 77.99,
    "low": 69.6,
    "high": 139.07,
-   "count": 20,
+   "count": 21,
    "kind": "asking",
    "query": "Moltres & Zapdos & Articuno-GX 69/68",
    "mix": true
   },
   "sm115-69|Raw|NM": {
-   "median": 78.98,
+   "median": 78.48,
    "low": 69.6,
    "high": 139.07,
-   "count": 17,
+   "count": 18,
    "kind": "asking",
    "query": "Moltres & Zapdos & Articuno-GX 69/68"
   },
@@ -446,16 +446,16 @@
    "median": 209.99,
    "low": 138.5,
    "high": 318.7,
-   "count": 46,
+   "count": 45,
    "kind": "asking",
    "query": "Zapdos ex 202/165",
    "mix": true
   },
   "sv3pt5-202|Raw|NM": {
-   "median": 206.05,
+   "median": 202.1,
    "low": 143,
-   "high": 297.5,
-   "count": 28,
+   "high": 249.99,
+   "count": 26,
    "kind": "asking",
    "query": "Zapdos ex 202/165"
   },
@@ -489,7 +489,7 @@
    "median": 29.99,
    "low": 25,
    "high": 33.1,
-   "count": 6,
+   "count": 5,
    "kind": "asking",
    "query": "Galarian Moltres SWSH284/307",
    "mix": true
@@ -498,32 +498,32 @@
    "median": 29.99,
    "low": 25,
    "high": 33.1,
-   "count": 6,
+   "count": 5,
    "kind": "asking",
    "query": "Galarian Moltres SWSH284/307"
   },
   "tcgp-24451-713289|Raw": {
-   "median": 20.07,
+   "median": 20.53,
    "low": 11.4,
    "high": 39.89,
-   "count": 41,
+   "count": 44,
    "kind": "asking",
    "query": "Mewtwo - 104 (30th Celebration) 104",
    "mix": true
   },
   "tcgp-24451-713289|Raw|NM": {
-   "median": 20,
-   "low": 14,
+   "median": 20.99,
+   "low": 12,
    "high": 39.89,
-   "count": 33,
+   "count": 35,
    "kind": "asking",
    "query": "Mewtwo - 104 (30th Celebration) 104"
   },
   "swsh12pt5gg-GG44|Raw": {
-   "median": 405.25,
-   "low": 390.05,
+   "median": 390.05,
+   "low": 385,
    "high": 420.45,
-   "count": 2,
+   "count": 3,
    "kind": "asking",
    "query": "Mewtwo VSTAR GG44/70",
    "mix": true
@@ -532,7 +532,7 @@
    "median": 15.2,
    "low": 10,
    "high": 26.14,
-   "count": 35,
+   "count": 37,
    "kind": "asking",
    "query": "Furret 168/159",
    "mix": true
@@ -541,7 +541,7 @@
    "median": 15.2,
    "low": 10,
    "high": 26.14,
-   "count": 30,
+   "count": 31,
    "kind": "asking",
    "query": "Furret 168/159"
   },
@@ -563,19 +563,19 @@
    "query": "Crobat 93/86"
   },
   "me4-90|Raw": {
-   "median": 24.95,
+   "median": 25.19,
    "low": 14.05,
    "high": 32.5,
-   "count": 11,
+   "count": 12,
    "kind": "asking",
    "query": "Ampharos 90/86",
    "mix": true
   },
   "me4-90|Raw|NM": {
-   "median": 24.95,
+   "median": 25.19,
    "low": 14.05,
    "high": 32.5,
-   "count": 11,
+   "count": 12,
    "kind": "asking",
    "query": "Ampharos 90/86"
   },
@@ -609,49 +609,49 @@
    "median": 10,
    "low": 5.7,
    "high": 18.44,
-   "count": 39,
+   "count": 38,
    "kind": "asking",
    "query": "Yanma 183/182"
   },
   "me2-102|Raw": {
-   "median": 9,
+   "median": 9.04,
    "low": 8,
    "high": 15,
-   "count": 5,
+   "count": 4,
    "kind": "asking",
    "query": "Paldean Wooper 102/94",
    "mix": true
   },
   "me2-102|Raw|NM": {
-   "median": 9,
+   "median": 9.04,
    "low": 8,
    "high": 15,
-   "count": 5,
+   "count": 4,
    "kind": "asking",
    "query": "Paldean Wooper 102/94"
   },
   "swsh12-177|Raw": {
-   "median": 49.5,
-   "low": 40,
+   "median": 50,
+   "low": 45.22,
    "high": 80.2,
-   "count": 16,
+   "count": 15,
    "kind": "asking",
    "query": "Unown V 177/195",
    "mix": true
   },
   "swsh12-177|Raw|NM": {
-   "median": 49,
-   "low": 40,
+   "median": 49.5,
+   "low": 45.22,
    "high": 59,
-   "count": 15,
+   "count": 14,
    "kind": "asking",
    "query": "Unown V 177/195"
   },
   "tcgp-22872-635467|Raw": {
-   "median": 23.8,
+   "median": 23,
    "low": 13.8,
    "high": 40,
-   "count": 60,
+   "count": 63,
    "kind": "asking",
    "query": "Team Rocket's Wobbuffet 203",
    "mix": true
@@ -665,26 +665,26 @@
    "query": "Team Rocket's Wobbuffet 203"
   },
   "sv10-191|Raw": {
-   "median": 24.77,
+   "median": 24.27,
    "low": 15,
    "high": 43.1,
-   "count": 64,
+   "count": 66,
    "kind": "asking",
    "query": "Team Rocket's Houndoom 191/182",
    "mix": true
   },
   "sv10-191|Raw|NM": {
-   "median": 22.88,
+   "median": 22.72,
    "low": 15,
    "high": 43.1,
-   "count": 49,
+   "count": 51,
    "kind": "asking",
    "query": "Team Rocket's Houndoom 191/182"
   },
   "swsh12tg-TG10|Raw": {
-   "median": 9.13,
+   "median": 13.7,
    "low": 7.74,
-   "high": 10.51,
+   "high": 19.65,
    "count": 2,
    "kind": "asking",
    "query": "Smeargle TG10/30",
@@ -701,26 +701,26 @@
   },
   "me2pt5-240|Raw|NM": {
    "median": 12,
-   "low": 7.86,
+   "low": 6.99,
    "high": 21,
-   "count": 72,
+   "count": 73,
    "kind": "asking",
    "query": "Hitmontop 240/217"
   },
   "sv4-186|Raw": {
-   "median": 36.08,
+   "median": 36.16,
    "low": 28.15,
    "high": 53.7,
-   "count": 22,
+   "count": 21,
    "kind": "asking",
    "query": "Magby 186/182",
    "mix": true
   },
   "sv4-186|Raw|NM": {
-   "median": 36.08,
+   "median": 36.16,
    "low": 28.15,
    "high": 53.7,
-   "count": 22,
+   "count": 21,
    "kind": "asking",
    "query": "Magby 186/182"
   },
@@ -779,41 +779,41 @@
    "median": 11.5,
    "low": 6.87,
    "high": 18.66,
-   "count": 63,
+   "count": 65,
    "kind": "asking",
    "query": "Larvitar 203/197",
    "mix": true
   },
   "sv3-203|Raw|NM": {
-   "median": 10.91,
+   "median": 10.77,
    "low": 7,
    "high": 16.5,
-   "count": 32,
+   "count": 34,
    "kind": "asking",
    "query": "Larvitar 203/197"
   },
   "me2pt5-219|Raw": {
    "median": 12,
-   "low": 7.99,
+   "low": 7,
    "high": 24,
-   "count": 84,
+   "count": 82,
    "kind": "asking",
    "query": "Beautifly 219/217",
    "mix": true
   },
   "me2pt5-219|Raw|NM": {
-   "median": 12.46,
-   "low": 7.99,
+   "median": 12.87,
+   "low": 7,
    "high": 24,
-   "count": 70,
+   "count": 69,
    "kind": "asking",
    "query": "Beautifly 219/217"
   },
   "me2pt5-220|Raw": {
-   "median": 7.44,
+   "median": 7.29,
    "low": 3.99,
    "high": 12.18,
-   "count": 91,
+   "count": 90,
    "kind": "asking",
    "query": "Dustox 220/217",
    "mix": true
@@ -822,15 +822,15 @@
    "median": 7,
    "low": 3.99,
    "high": 10,
-   "count": 70,
+   "count": 68,
    "kind": "asking",
    "query": "Dustox 220/217"
   },
   "sv1-212|Raw": {
-   "median": 73.2,
+   "median": 73.09,
    "low": 60,
    "high": 101.4,
-   "count": 37,
+   "count": 38,
    "kind": "asking",
    "query": "Kirlia 212/198",
    "mix": true
@@ -839,7 +839,7 @@
    "median": 70,
    "low": 60,
    "high": 96.1,
-   "count": 25,
+   "count": 26,
    "kind": "asking",
    "query": "Kirlia 212/198"
   },
@@ -852,19 +852,19 @@
    "query": "Kirlia 212/198"
   },
   "me1-137|Raw": {
-   "median": 9.04,
+   "median": 9,
    "low": 5,
    "high": 17.5,
-   "count": 65,
+   "count": 67,
    "kind": "asking",
    "query": "Ninjask 137/132",
    "mix": true
   },
   "me1-137|Raw|NM": {
-   "median": 9.45,
+   "median": 9,
    "low": 5,
    "high": 17.5,
-   "count": 46,
+   "count": 50,
    "kind": "asking",
    "query": "Ninjask 137/132"
   },
@@ -886,36 +886,36 @@
    "query": "Mawile 246/217"
   },
   "sv7-153|Raw": {
-   "median": 14.33,
+   "median": 14.99,
    "low": 10,
-   "high": 28.83,
+   "high": 29.95,
    "count": 43,
    "kind": "asking",
    "query": "Meditite 153/142",
    "mix": true
   },
   "sv7-153|Raw|NM": {
-   "median": 13.99,
+   "median": 14.99,
    "low": 11.1,
-   "high": 22,
-   "count": 31,
+   "high": 29.95,
+   "count": 33,
    "kind": "asking",
    "query": "Meditite 153/142"
   },
   "me2pt5-241|Raw": {
-   "median": 8.98,
+   "median": 8.99,
    "low": 4.75,
    "high": 17.7,
-   "count": 92,
+   "count": 94,
    "kind": "asking",
    "query": "Medicham 241/217",
    "mix": true
   },
   "me2pt5-241|Raw|NM": {
-   "median": 8.5,
+   "median": 8.69,
    "low": 4.75,
    "high": 15.41,
-   "count": 73,
+   "count": 74,
    "kind": "asking",
    "query": "Medicham 241/217"
   },
@@ -937,7 +937,7 @@
    "query": "Claydol 92/86"
   },
   "sv6-173|Raw": {
-   "median": 29.85,
+   "median": 29.51,
    "low": 19.69,
    "high": 43.1,
    "count": 21,
@@ -946,7 +946,7 @@
    "mix": true
   },
   "sv6-173|Raw|NM": {
-   "median": 29.68,
+   "median": 28.78,
    "low": 19.69,
    "high": 43.1,
    "count": 20,
@@ -954,59 +954,59 @@
    "query": "Infernape 173/167"
   },
   "me2-107|Raw": {
-   "median": 7,
+   "median": 7.5,
    "low": 5,
    "high": 12,
-   "count": 9,
+   "count": 8,
    "kind": "asking",
    "query": "Ambipom 107/94",
    "mix": true
   },
   "me2-107|Raw|NM": {
-   "median": 7,
+   "median": 7.5,
    "low": 5,
    "high": 12,
-   "count": 9,
+   "count": 8,
    "kind": "asking",
    "query": "Ambipom 107/94"
   },
   "sv5-170|Raw": {
-   "median": 15.79,
-   "low": 9,
-   "high": 30.8,
-   "count": 24,
-   "kind": "asking",
-   "query": "Bronzor 170/162",
-   "mix": true
-  },
-  "sv5-170|Raw|NM": {
    "median": 15.59,
    "low": 9,
    "high": 30.8,
    "count": 23,
    "kind": "asking",
+   "query": "Bronzor 170/162",
+   "mix": true
+  },
+  "sv5-170|Raw|NM": {
+   "median": 15.5,
+   "low": 9,
+   "high": 30.8,
+   "count": 22,
+   "kind": "asking",
    "query": "Bronzor 170/162"
   },
   "sv4-245|Raw": {
-   "median": 70,
+   "median": 69.99,
    "low": 57.99,
    "high": 110,
-   "count": 20,
+   "count": 21,
    "kind": "asking",
    "query": "Garchomp ex 245/182",
    "mix": true
   },
   "sv4-245|Raw|NM": {
-   "median": 70,
+   "median": 69.99,
    "low": 57.99,
    "high": 110,
-   "count": 18,
+   "count": 19,
    "kind": "asking",
    "query": "Garchomp ex 245/182"
   },
   "swshp-SWSH291|Raw": {
    "median": 32.5,
-   "low": 20,
+   "low": 23.95,
    "high": 48.4,
    "count": 12,
    "kind": "asking",
@@ -1015,7 +1015,7 @@
   },
   "swshp-SWSH291|Raw|NM": {
    "median": 32.5,
-   "low": 20,
+   "low": 23.95,
    "high": 48.4,
    "count": 12,
    "kind": "asking",
@@ -1025,7 +1025,7 @@
    "median": 5.99,
    "low": 3.33,
    "high": 10,
-   "count": 92,
+   "count": 94,
    "kind": "asking",
    "query": "Snover 140/132",
    "mix": true
@@ -1040,7 +1040,7 @@
   },
   "swsh12pt5gg-GG08|Raw": {
    "median": 17.46,
-   "low": 14.95,
+   "low": 14.2,
    "high": 17.46,
    "count": 3,
    "kind": "asking",
@@ -1048,8 +1048,8 @@
    "mix": true
   },
   "swsh12pt5gg-GG03|Raw": {
-   "median": 18.2,
-   "low": 14,
+   "median": 21.2,
+   "low": 20,
    "high": 22.39,
    "count": 2,
    "kind": "asking",
@@ -1074,7 +1074,7 @@
    "query": "Probopass 96/88"
   },
   "swsh12pt5gg-GG50|Raw": {
-   "median": 129.99,
+   "median": 135.29,
    "low": 126.1,
    "high": 163.88,
    "count": 3,
@@ -1083,7 +1083,7 @@
    "mix": true
   },
   "swsh12pt5gg-GG50|Raw|NM": {
-   "median": 129.99,
+   "median": 135.29,
    "low": 126.1,
    "high": 163.88,
    "count": 3,
@@ -1091,10 +1091,10 @@
    "query": "Darkrai VSTAR GG50/70"
   },
   "rsv10pt5-105|Raw": {
-   "median": 109.88,
-   "low": 109.88,
+   "median": 104.44,
+   "low": 99,
    "high": 109.88,
-   "count": 1,
+   "count": 2,
    "kind": "asking",
    "query": "Oshawott 105/86",
    "mix": true
@@ -1138,7 +1138,7 @@
    "median": 6.72,
    "low": 4,
    "high": 12.44,
-   "count": 82,
+   "count": 83,
    "kind": "asking",
    "query": "Larvesta 196/191",
    "mix": true
@@ -1147,24 +1147,24 @@
    "median": 6.78,
    "low": 4,
    "high": 12.44,
-   "count": 50,
+   "count": 52,
    "kind": "asking",
    "query": "Larvesta 196/191"
   },
   "me3-89|Raw": {
-   "median": 10.86,
-   "low": 6,
-   "high": 16.5,
-   "count": 4,
+   "median": 6,
+   "low": 4.08,
+   "high": 6.77,
+   "count": 5,
    "kind": "asking",
    "query": "Spewpa 89/88",
    "mix": true
   },
   "me3-89|Raw|NM": {
-   "median": 10.86,
-   "low": 6,
-   "high": 16.5,
-   "count": 4,
+   "median": 6,
+   "low": 4.08,
+   "high": 6.77,
+   "count": 5,
    "kind": "asking",
    "query": "Spewpa 89/88"
   },
@@ -1206,16 +1206,16 @@
    "median": 11.1,
    "low": 5.56,
    "high": 20,
-   "count": 84,
+   "count": 85,
    "kind": "asking",
    "query": "Tyrunt 070",
    "mix": true
   },
   "tcgp-24451-685562|Raw|NM": {
-   "median": 11.57,
-   "low": 7,
+   "median": 11.15,
+   "low": 5.7,
    "high": 20,
-   "count": 56,
+   "count": 57,
    "kind": "asking",
    "query": "Tyrunt 070"
   },
@@ -1256,8 +1256,8 @@
   "tcgp-24451-664010|Raw": {
    "median": 22.99,
    "low": 14.88,
-   "high": 40,
-   "count": 90,
+   "high": 45.99,
+   "count": 89,
    "kind": "asking",
    "query": "Oricorio ex 024",
    "mix": true
@@ -1265,8 +1265,8 @@
   "tcgp-24451-664010|Raw|NM": {
    "median": 23,
    "low": 14.88,
-   "high": 40,
-   "count": 71,
+   "high": 45.99,
+   "count": 69,
    "kind": "asking",
    "query": "Oricorio ex 024"
   },
@@ -1280,26 +1280,26 @@
    "mix": true
   },
   "sv1-222|Raw": {
-   "median": 14.9,
+   "median": 15.3,
    "low": 11.99,
    "high": 29.49,
-   "count": 22,
+   "count": 21,
    "kind": "asking",
    "query": "Skwovet 222/198",
    "mix": true
   },
   "sv1-222|Raw|NM": {
-   "median": 15.25,
+   "median": 15.49,
    "low": 12,
    "high": 29.49,
-   "count": 20,
+   "count": 19,
    "kind": "asking",
    "query": "Skwovet 222/198"
   },
   "sv9-170|Raw": {
    "median": 12.02,
    "low": 8.02,
-   "high": 23.17,
+   "high": 23.18,
    "count": 47,
    "kind": "asking",
    "query": "Hop's Wooloo 170/159",
@@ -1314,17 +1314,17 @@
    "query": "Hop's Wooloo 170/159"
   },
   "me2pt5-247|Raw": {
-   "median": 14,
-   "low": 7,
-   "high": 27.99,
-   "count": 90,
+   "median": 13.26,
+   "low": 6.99,
+   "high": 27.69,
+   "count": 89,
    "kind": "asking",
    "query": "Dreepy 247/217",
    "mix": true
   },
   "me2pt5-247|Raw|NM": {
-   "median": 13.12,
-   "low": 7.32,
+   "median": 12.72,
+   "low": 6.99,
    "high": 24.99,
    "count": 64,
    "kind": "asking",
@@ -1349,70 +1349,70 @@
    "mix": true
   },
   "tcgp-24451-706193|Raw": {
-   "median": 7.99,
+   "median": 7.47,
    "low": 3.95,
-   "high": 15,
-   "count": 89,
+   "high": 13.6,
+   "count": 85,
    "kind": "asking",
    "query": "Zarude 088",
    "mix": true
   },
   "tcgp-24451-706193|Raw|NM": {
-   "median": 7.9,
+   "median": 7.47,
    "low": 3.95,
-   "high": 15,
+   "high": 13,
    "count": 61,
    "kind": "asking",
    "query": "Zarude 088"
   },
   "swsh12-184|Raw": {
-   "median": 46.5,
-   "low": 32.88,
+   "median": 45,
+   "low": 32.92,
    "high": 85.5,
-   "count": 20,
+   "count": 21,
    "kind": "asking",
    "query": "Regidrago V 184/195",
    "mix": true
   },
   "swsh12-184|Raw|NM": {
-   "median": 48,
-   "low": 32.88,
+   "median": 46.5,
+   "low": 32.92,
    "high": 85.5,
-   "count": 19,
+   "count": 20,
    "kind": "asking",
    "query": "Regidrago V 184/195"
   },
   "sv2-201|Raw": {
-   "median": 80,
+   "median": 80.2,
    "low": 48.4,
    "high": 106.7,
-   "count": 15,
+   "count": 14,
    "kind": "asking",
    "query": "Fuecoco 201/193",
    "mix": true
   },
   "sv2-201|Raw|NM": {
-   "median": 80,
+   "median": 80.2,
    "low": 48.4,
    "high": 106.7,
-   "count": 15,
+   "count": 14,
    "kind": "asking",
    "query": "Fuecoco 201/193"
   },
   "sv2-202|Raw": {
-   "median": 28.14,
+   "median": 28.56,
    "low": 20,
    "high": 41.5,
-   "count": 19,
+   "count": 20,
    "kind": "asking",
    "query": "Crocalor 202/193",
    "mix": true
   },
   "sv2-202|Raw|NM": {
-   "median": 27.57,
+   "median": 28.14,
    "low": 20,
    "high": 41.5,
-   "count": 16,
+   "count": 17,
    "kind": "asking",
    "query": "Crocalor 202/193"
   },
@@ -1425,10 +1425,10 @@
    "query": "Crocalor 202/193"
   },
   "sv2-206|Raw": {
-   "median": 29.79,
-   "low": 24,
+   "median": 29.67,
+   "low": 18.8,
    "high": 53.7,
-   "count": 32,
+   "count": 31,
    "kind": "asking",
    "query": "Quaxly 206/193",
    "mix": true
@@ -1479,7 +1479,7 @@
    "median": 8,
    "low": 4.95,
    "high": 14.16,
-   "count": 89,
+   "count": 91,
    "kind": "asking",
    "query": "Charcadet 022",
    "mix": true
@@ -1488,7 +1488,7 @@
    "median": 8,
    "low": 4.95,
    "high": 14.16,
-   "count": 64,
+   "count": 67,
    "kind": "asking",
    "query": "Charcadet 022"
   },
@@ -1502,10 +1502,10 @@
    "mix": true
   },
   "me1-149|Raw|NM": {
-   "median": 5.83,
+   "median": 5.97,
    "low": 3.32,
    "high": 10.99,
-   "count": 54,
+   "count": 53,
    "kind": "asking",
    "query": "Shroodle 149/132"
   },
@@ -1528,7 +1528,7 @@
   },
   "sv2-223|Raw|LP": {
    "median": 16.5,
-   "low": 14,
+   "low": 13.5,
    "high": 18,
    "count": 3,
    "kind": "asking",
@@ -1538,16 +1538,16 @@
    "median": 10.99,
    "low": 5.7,
    "high": 19.95,
-   "count": 30,
+   "count": 31,
    "kind": "asking",
    "query": "Toedscool 201/198",
    "mix": true
   },
   "sv1-201|Raw|NM": {
-   "median": 10.95,
+   "median": 10.93,
    "low": 5.7,
    "high": 19.95,
-   "count": 23,
+   "count": 24,
    "kind": "asking",
    "query": "Toedscool 201/198"
   },
@@ -1577,42 +1577,42 @@
    "query": "Scovillain 202/198"
   },
   "sv3-200|Raw": {
-   "median": 10,
+   "median": 10.02,
    "low": 5.45,
-   "high": 20,
-   "count": 47,
+   "high": 20.31,
+   "count": 49,
    "kind": "asking",
    "query": "Palafin 200/197",
    "mix": true
   },
   "sv3-200|Raw|NM": {
-   "median": 10.5,
+   "median": 10.51,
    "low": 5.45,
-   "high": 16,
-   "count": 25,
+   "high": 20.31,
+   "count": 28,
    "kind": "asking",
    "query": "Palafin 200/197"
   },
   "sv3-224|Raw": {
-   "median": 11.95,
+   "median": 11.5,
    "low": 7,
-   "high": 24,
-   "count": 49,
+   "high": 19.99,
+   "count": 51,
    "kind": "asking",
    "query": "Revavroom ex 224/197",
    "mix": true
   },
   "sv3-224|Raw|NM": {
-   "median": 11.02,
+   "median": 11.28,
    "low": 8,
    "high": 19.99,
-   "count": 32,
+   "count": 36,
    "kind": "asking",
    "query": "Revavroom ex 224/197"
   },
   "sv3-206|Raw": {
    "median": 6.95,
-   "low": 3.5,
+   "low": 3.54,
    "high": 13.1,
    "count": 87,
    "kind": "asking",
@@ -1620,10 +1620,10 @@
    "mix": true
   },
   "sv3-206|Raw|NM": {
-   "median": 6.78,
-   "low": 3.5,
+   "median": 6.84,
+   "low": 3.75,
    "high": 13.1,
-   "count": 48,
+   "count": 49,
    "kind": "asking",
    "query": "Varoom 206/197"
   },
@@ -1640,7 +1640,7 @@
    "median": 7,
    "low": 4.5,
    "high": 11,
-   "count": 56,
+   "count": 57,
    "kind": "asking",
    "query": "Cetitan 201/191"
   },
@@ -1662,19 +1662,19 @@
    "query": "Veluza 192/182"
   },
   "sv2-208|Raw": {
-   "median": 37.27,
+   "median": 38.34,
    "low": 24.87,
    "high": 53.7,
-   "count": 31,
+   "count": 32,
    "kind": "asking",
    "query": "Frigibax 208/193",
    "mix": true
   },
   "sv2-208|Raw|NM": {
-   "median": 39.78,
+   "median": 39.69,
    "low": 24.87,
    "high": 53.7,
-   "count": 21,
+   "count": 22,
    "kind": "asking",
    "query": "Frigibax 208/193"
   },
@@ -1687,17 +1687,17 @@
    "query": "Frigibax 208/193"
   },
   "sv4-198|Raw": {
-   "median": 23.12,
+   "median": 23.25,
    "low": 16.5,
    "high": 37.8,
-   "count": 28,
+   "count": 27,
    "kind": "asking",
    "query": "Gimmighoul 198/182",
    "mix": true
   },
   "sv4-198|Raw|NM": {
    "median": 24,
-   "low": 16.59,
+   "low": 16.5,
    "high": 37.8,
    "count": 25,
    "kind": "asking",
@@ -1802,22 +1802,22 @@
    "median": 4,
    "low": 2,
    "high": 7.7,
-   "count": 94,
+   "count": 95,
    "kind": "asking",
    "query": "Black Belt's Training 255/217",
    "mix": true
   },
   "me2pt5-255|Raw|NM": {
-   "median": 4.05,
-   "low": 2.2,
+   "median": 4,
+   "low": 2,
    "high": 6.99,
-   "count": 70,
+   "count": 74,
    "kind": "asking",
    "query": "Black Belt's Training 255/217"
   },
   "me2pt5-19|Raw": {
-   "median": 5,
-   "low": 3.95,
+   "median": 3.95,
+   "low": 2,
    "high": 5.5,
    "count": 3,
    "kind": "asking",
@@ -1825,8 +1825,8 @@
    "mix": true
   },
   "me2pt5-19|Raw|NM": {
-   "median": 5,
-   "low": 3.95,
+   "median": 3.95,
+   "low": 2,
    "high": 5.5,
    "count": 3,
    "kind": "asking",
@@ -1901,19 +1901,19 @@
    "query": "Beautifly 13/217"
   },
   "tcgp-24541-677000|Raw": {
-   "median": 2.89,
+   "median": 2.88,
    "low": 1.35,
    "high": 4.88,
-   "count": 61,
+   "count": 62,
    "kind": "asking",
    "query": "Wurmple (Energy Symbol Pattern) 011/217",
    "mix": true
   },
   "tcgp-24541-677000|Raw|NM": {
    "median": 2.99,
-   "low": 1.5,
+   "low": 1.45,
    "high": 4.88,
-   "count": 50,
+   "count": 53,
    "kind": "asking",
    "query": "Wurmple (Energy Symbol Pattern) 011/217"
   },
@@ -1935,8 +1935,8 @@
    "query": "Bayleef 9/217"
   },
   "tcgp-24541-676858|Raw": {
-   "median": 2.84,
-   "low": 1.35,
+   "median": 2.89,
+   "low": 1.45,
    "high": 4.99,
    "count": 89,
    "kind": "asking",
@@ -1944,10 +1944,10 @@
    "mix": true
   },
   "tcgp-24541-676858|Raw|NM": {
-   "median": 2.95,
-   "low": 1.45,
+   "median": 2.99,
+   "low": 1.49,
    "high": 4.99,
-   "count": 73,
+   "count": 75,
    "kind": "asking",
    "query": "Chikorita (Friend Ball) 008/217"
   },
@@ -1969,19 +1969,19 @@
    "query": "Erika's Tangela 7/217"
   },
   "me2pt5-6|Raw": {
-   "median": 2,
+   "median": 2.05,
    "low": 1.3,
    "high": 3.19,
-   "count": 5,
+   "count": 6,
    "kind": "asking",
    "query": "Erika's Victreebel 6/217",
    "mix": true
   },
   "me2pt5-6|Raw|NM": {
-   "median": 2,
+   "median": 2.05,
    "low": 1.3,
    "high": 3.19,
-   "count": 5,
+   "count": 6,
    "kind": "asking",
    "query": "Erika's Victreebel 6/217"
   },
@@ -2068,7 +2068,7 @@
    "median": 2.5,
    "low": 1.35,
    "high": 4.88,
-   "count": 58,
+   "count": 60,
    "kind": "asking",
    "query": "Salandit (Energy Symbol Pattern) 034/217"
   },
@@ -2090,19 +2090,19 @@
    "query": "N's Darmanitan 33/217"
   },
   "tcgp-24541-677018|Raw": {
-   "median": 2.73,
-   "low": 1.5,
+   "median": 2.35,
+   "low": 1.2,
    "high": 4.5,
-   "count": 16,
+   "count": 19,
    "kind": "asking",
    "query": "N's Darumaka (Energy Symbol Pattern) 032/217",
    "mix": true
   },
   "tcgp-24541-677018|Raw|NM": {
-   "median": 2.46,
-   "low": 1.5,
+   "median": 2.28,
+   "low": 1.2,
    "high": 3.49,
-   "count": 15,
+   "count": 18,
    "kind": "asking",
    "query": "N's Darumaka (Energy Symbol Pattern) 032/217"
   },
@@ -2124,19 +2124,19 @@
    "query": "Ethan's Slugma 23/217"
   },
   "me2pt5-20|Raw": {
-   "median": 5,
+   "median": 5.35,
    "low": 2.77,
    "high": 10,
-   "count": 9,
+   "count": 8,
    "kind": "asking",
    "query": "Charmander 20/217",
    "mix": true
   },
   "me2pt5-20|Raw|NM": {
-   "median": 4.5,
+   "median": 5,
    "low": 2.77,
    "high": 6.78,
-   "count": 8,
+   "count": 7,
    "kind": "asking",
    "query": "Charmander 20/217"
   },
@@ -2205,7 +2205,7 @@
    "median": 2.99,
    "low": 1.5,
    "high": 4.99,
-   "count": 84,
+   "count": 83,
    "kind": "asking",
    "query": "Snorunt - 046/217 (Love Ball) 046/217",
    "mix": true
@@ -2214,7 +2214,7 @@
    "median": 2.99,
    "low": 1.5,
    "high": 4.99,
-   "count": 68,
+   "count": 66,
    "kind": "asking",
    "query": "Snorunt - 046/217 (Love Ball) 046/217"
   },
@@ -2222,7 +2222,7 @@
    "median": 2.5,
    "low": 1.3,
    "high": 4.95,
-   "count": 81,
+   "count": 80,
    "kind": "asking",
    "query": "Sneasel (Dusk Ball) 044/217",
    "mix": true
@@ -2236,9 +2236,9 @@
    "query": "Sneasel (Dusk Ball) 044/217"
   },
   "tcgp-24541-676888|Raw|LP": {
-   "median": 2.5,
+   "median": 2.45,
    "low": 1.49,
-   "high": 4,
+   "high": 3.49,
    "count": 4,
    "kind": "asking",
    "query": "Sneasel (Dusk Ball) 044/217"
@@ -2279,9 +2279,9 @@
    "mix": true
   },
   "me2pt5-39|Raw": {
-   "median": 1.98,
-   "low": 1.98,
-   "high": 1.98,
+   "median": 24.5,
+   "low": 24.5,
+   "high": 24.5,
    "count": 1,
    "kind": "asking",
    "query": "Psyduck 39/217",
@@ -2342,7 +2342,7 @@
    "median": 2.99,
    "low": 1.49,
    "high": 5.5,
-   "count": 75,
+   "count": 77,
    "kind": "asking",
    "query": "Charjabug (Quick Ball) 065/217",
    "mix": true
@@ -2351,7 +2351,7 @@
    "median": 2.99,
    "low": 1.5,
    "high": 5.5,
-   "count": 64,
+   "count": 67,
    "kind": "asking",
    "query": "Charjabug (Quick Ball) 065/217"
   },
@@ -2417,19 +2417,19 @@
    "mix": true
   },
   "me2pt5-55|Raw": {
-   "median": 3,
+   "median": 3.81,
    "low": 2.68,
    "high": 6.24,
-   "count": 5,
+   "count": 4,
    "kind": "asking",
    "query": "Pikachu 55/217",
    "mix": true
   },
   "me2pt5-55|Raw|NM": {
-   "median": 3.81,
+   "median": 4.62,
    "low": 2.68,
    "high": 6.24,
-   "count": 4,
+   "count": 3,
    "kind": "asking",
    "query": "Pikachu 55/217"
   },
@@ -2520,7 +2520,7 @@
    "query": "Mismagius 86/217"
   },
   "tcgp-24541-677058|Raw": {
-   "median": 2.47,
+   "median": 2.46,
    "low": 1.2,
    "high": 3.99,
    "count": 54,
@@ -2532,7 +2532,7 @@
    "median": 2.5,
    "low": 1.35,
    "high": 3.99,
-   "count": 47,
+   "count": 46,
    "kind": "asking",
    "query": "Misdreavus - 085/217 (Energy Symbol Pattern) 085/217"
   },
@@ -2556,8 +2556,8 @@
   },
   "me2pt5-80|Raw": {
    "median": 2,
-   "low": 1.99,
-   "high": 2,
+   "low": 2,
+   "high": 3.53,
    "count": 3,
    "kind": "asking",
    "query": "Togepi 80/217",
@@ -2573,61 +2573,61 @@
    "mix": true
   },
   "tcgp-24541-676910|Raw": {
-   "median": 2.5,
+   "median": 2.25,
    "low": 1.45,
    "high": 4.99,
-   "count": 25,
+   "count": 24,
    "kind": "asking",
    "query": "Clefairy (Love Ball) 074/217",
    "mix": true
   },
   "tcgp-24541-676910|Raw|NM": {
-   "median": 2,
+   "median": 1.99,
    "low": 1.45,
-   "high": 4.5,
-   "count": 21,
+   "high": 4,
+   "count": 19,
    "kind": "asking",
    "query": "Clefairy (Love Ball) 074/217"
   },
   "me2pt5-122|Raw": {
-   "median": 2.1,
+   "median": 2.15,
    "low": 1.16,
    "high": 3.99,
-   "count": 79,
+   "count": 80,
    "kind": "asking",
    "query": "Okidogi 122/217",
    "mix": true
   },
   "me2pt5-122|Raw|NM": {
-   "median": 2.2,
+   "median": 2.1,
    "low": 1.16,
    "high": 3.99,
-   "count": 67,
+   "count": 66,
    "kind": "asking",
    "query": "Okidogi 122/217"
   },
   "me2pt5-120|Raw": {
-   "median": 2,
-   "low": 1,
+   "median": 2.2,
+   "low": 1.06,
    "high": 3.7,
-   "count": 87,
+   "count": 76,
    "kind": "asking",
    "query": "Coalossal 120/217",
    "mix": true
   },
   "me2pt5-120|Raw|NM": {
-   "median": 1.99,
-   "low": 1,
+   "median": 2.1,
+   "low": 1.06,
    "high": 3.5,
-   "count": 68,
+   "count": 60,
    "kind": "asking",
    "query": "Coalossal 120/217"
   },
   "me2pt5-118|Raw": {
    "median": 1.99,
    "low": 1,
-   "high": 3.99,
-   "count": 90,
+   "high": 3.58,
+   "count": 85,
    "kind": "asking",
    "query": "Rolycoly 118/217",
    "mix": true
@@ -2644,7 +2644,7 @@
    "median": 2,
    "low": 1,
    "high": 3.6,
-   "count": 70,
+   "count": 71,
    "kind": "asking",
    "query": "Carbink 117/217",
    "mix": true
@@ -2653,7 +2653,7 @@
    "median": 2,
    "low": 1,
    "high": 3.6,
-   "count": 60,
+   "count": 63,
    "kind": "asking",
    "query": "Carbink 117/217"
   },
@@ -2661,7 +2661,7 @@
    "median": 2.2,
    "low": 1.2,
    "high": 3.99,
-   "count": 85,
+   "count": 84,
    "kind": "asking",
    "query": "Riolu (Friend Ball) 112/217",
    "mix": true
@@ -2670,15 +2670,15 @@
    "median": 2.2,
    "low": 1.2,
    "high": 3.49,
-   "count": 75,
+   "count": 74,
    "kind": "asking",
    "query": "Riolu (Friend Ball) 112/217"
   },
   "me2pt5-111|Raw": {
    "median": 3.99,
    "low": 2,
-   "high": 6,
-   "count": 86,
+   "high": 5.99,
+   "count": 85,
    "kind": "asking",
    "query": "Cynthia's Garchomp ex 111/217",
    "mix": true
@@ -2687,7 +2687,7 @@
    "median": 3.99,
    "low": 2,
    "high": 5.99,
-   "count": 74,
+   "count": 70,
    "kind": "asking",
    "query": "Cynthia's Garchomp ex 111/217"
   },
@@ -2695,7 +2695,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.7,
-   "count": 90,
+   "count": 91,
    "kind": "asking",
    "query": "Cynthia's Gible 109/217",
    "mix": true
@@ -2704,15 +2704,15 @@
    "median": 1.99,
    "low": 1,
    "high": 3.7,
-   "count": 73,
+   "count": 75,
    "kind": "asking",
    "query": "Cynthia's Gible 109/217"
   },
   "me2pt5-108|Raw": {
-   "median": 2.49,
+   "median": 2.5,
    "low": 1.29,
    "high": 4.95,
-   "count": 79,
+   "count": 82,
    "kind": "asking",
    "query": "Groudon 108/217",
    "mix": true
@@ -2721,7 +2721,7 @@
    "median": 2.5,
    "low": 1.29,
    "high": 4.88,
-   "count": 66,
+   "count": 67,
    "kind": "asking",
    "query": "Groudon 108/217"
   },
@@ -2729,7 +2729,7 @@
    "median": 2.49,
    "low": 1.2,
    "high": 4.5,
-   "count": 74,
+   "count": 73,
    "kind": "asking",
    "query": "Solrock 106/217",
    "mix": true
@@ -2738,7 +2738,7 @@
    "median": 2.49,
    "low": 1.29,
    "high": 4.03,
-   "count": 59,
+   "count": 57,
    "kind": "asking",
    "query": "Solrock 106/217"
   },
@@ -2746,7 +2746,7 @@
    "median": 2,
    "low": 1,
    "high": 3.5,
-   "count": 86,
+   "count": 87,
    "kind": "asking",
    "query": "Medicham 104/217",
    "mix": true
@@ -2755,15 +2755,15 @@
    "median": 2,
    "low": 1,
    "high": 3.5,
-   "count": 69,
+   "count": 71,
    "kind": "asking",
    "query": "Medicham 104/217"
   },
   "me2pt5-101|Raw": {
-   "median": 2.46,
-   "low": 1.18,
-   "high": 4.5,
-   "count": 73,
+   "median": 2.29,
+   "low": 1.1,
+   "high": 3.99,
+   "count": 72,
    "kind": "asking",
    "query": "Team Rocket's Dugtrio 101/217",
    "mix": true
@@ -2772,24 +2772,24 @@
    "median": 2.49,
    "low": 1.29,
    "high": 3.99,
-   "count": 58,
+   "count": 59,
    "kind": "asking",
    "query": "Team Rocket's Dugtrio 101/217"
   },
   "tcgp-24541-676932|Raw": {
-   "median": 2.33,
+   "median": 2.2,
    "low": 1.2,
-   "high": 4.5,
-   "count": 78,
+   "high": 4,
+   "count": 79,
    "kind": "asking",
    "query": "Team Rocket's Diglett (Team Rocket) 100/217",
    "mix": true
   },
   "tcgp-24541-676932|Raw|NM": {
-   "median": 2.49,
+   "median": 2.4,
    "low": 1.29,
-   "high": 4.49,
-   "count": 59,
+   "high": 4,
+   "count": 60,
    "kind": "asking",
    "query": "Team Rocket's Diglett (Team Rocket) 100/217"
   },
@@ -2797,7 +2797,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.97,
-   "count": 86,
+   "count": 87,
    "kind": "asking",
    "query": "Pangoro 140/217",
    "mix": true
@@ -2805,16 +2805,16 @@
   "me2pt5-140|Raw|NM": {
    "median": 1.99,
    "low": 1,
-   "high": 3.97,
-   "count": 76,
+   "high": 3.58,
+   "count": 77,
    "kind": "asking",
    "query": "Pangoro 140/217"
   },
   "tcgp-24541-677101|Raw": {
-   "median": 2.3,
+   "median": 2.25,
    "low": 1.16,
-   "high": 4.5,
-   "count": 61,
+   "high": 4,
+   "count": 60,
    "kind": "asking",
    "query": "Vullaby (Energy Symbol Pattern) 138/217",
    "mix": true
@@ -2828,18 +2828,18 @@
    "query": "Vullaby (Energy Symbol Pattern) 138/217"
   },
   "me2pt5-136|Raw": {
-   "median": 2.49,
+   "median": 2.5,
    "low": 1.25,
-   "high": 3.75,
-   "count": 69,
+   "high": 4.88,
+   "count": 73,
    "kind": "asking",
    "query": "N's Zorua 136/217",
    "mix": true
   },
   "me2pt5-136|Raw|NM": {
-   "median": 2.49,
+   "median": 2.5,
    "low": 1.29,
-   "high": 3.75,
+   "high": 4.88,
    "count": 59,
    "kind": "asking",
    "query": "N's Zorua 136/217"
@@ -2848,7 +2848,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.97,
-   "count": 87,
+   "count": 89,
    "kind": "asking",
    "query": "Galarian Obstagoon 132/217",
    "mix": true
@@ -2856,16 +2856,8 @@
   "me2pt5-132|Raw|NM": {
    "median": 1.99,
    "low": 1,
-   "high": 3.97,
-   "count": 73,
-   "kind": "asking",
-   "query": "Galarian Obstagoon 132/217"
-  },
-  "me2pt5-132|Raw|LP": {
-   "median": 2.99,
-   "low": 1,
-   "high": 3,
-   "count": 3,
+   "high": 3.58,
+   "count": 75,
    "kind": "asking",
    "query": "Galarian Obstagoon 132/217"
   },
@@ -2882,7 +2874,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.5,
-   "count": 74,
+   "count": 75,
    "kind": "asking",
    "query": "Galarian Zigzagoon 130/217"
   },
@@ -2898,16 +2890,16 @@
    "median": 2.49,
    "low": 1.29,
    "high": 4.95,
-   "count": 83,
+   "count": 85,
    "kind": "asking",
    "query": "Team Rocket's Honchkrow 127/217",
    "mix": true
   },
   "me2pt5-127|Raw|NM": {
-   "median": 2.49,
+   "median": 2.5,
    "low": 1.29,
    "high": 4.88,
-   "count": 72,
+   "count": 70,
    "kind": "asking",
    "query": "Team Rocket's Honchkrow 127/217"
   },
@@ -2915,7 +2907,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.95,
-   "count": 85,
+   "count": 84,
    "kind": "asking",
    "query": "Team Rocket's Murkrow 126/217",
    "mix": true
@@ -2924,15 +2916,15 @@
    "median": 1.99,
    "low": 1,
    "high": 3.95,
-   "count": 71,
+   "count": 68,
    "kind": "asking",
    "query": "Team Rocket's Murkrow 126/217"
   },
   "me2pt5-124|Raw": {
-   "median": 2.29,
-   "low": 1.1,
-   "high": 3.99,
-   "count": 68,
+   "median": 2.33,
+   "low": 1.29,
+   "high": 4.5,
+   "count": 72,
    "kind": "asking",
    "query": "Haunter 124/217",
    "mix": true
@@ -2941,15 +2933,15 @@
    "median": 2.29,
    "low": 1.29,
    "high": 3.99,
-   "count": 56,
+   "count": 62,
    "kind": "asking",
    "query": "Haunter 124/217"
   },
   "me2pt5-123|Raw": {
    "median": 2.99,
    "low": 1.5,
-   "high": 5,
-   "count": 74,
+   "high": 5.23,
+   "count": 76,
    "kind": "asking",
    "query": "Gastly 123/217",
    "mix": true
@@ -2957,8 +2949,8 @@
   "me2pt5-123|Raw|NM": {
    "median": 3,
    "low": 1.5,
-   "high": 5,
-   "count": 57,
+   "high": 5.23,
+   "count": 59,
    "kind": "asking",
    "query": "Gastly 123/217"
   },
@@ -2966,7 +2958,7 @@
    "median": 2,
    "low": 1,
    "high": 4,
-   "count": 85,
+   "count": 87,
    "kind": "asking",
    "query": "Mawile 144/217",
    "mix": true
@@ -2975,12 +2967,12 @@
    "median": 2,
    "low": 1,
    "high": 4,
-   "count": 68,
+   "count": 69,
    "kind": "asking",
    "query": "Mawile 144/217"
   },
   "tcgp-24541-676966|Raw": {
-   "median": 2.97,
+   "median": 2.92,
    "low": 1.45,
    "high": 4.99,
    "count": 88,
@@ -2989,10 +2981,10 @@
    "mix": true
   },
   "tcgp-24541-676966|Raw|NM": {
-   "median": 2.99,
-   "low": 1.5,
+   "median": 2.95,
+   "low": 1.49,
    "high": 4.99,
-   "count": 76,
+   "count": 79,
    "kind": "asking",
    "query": "Pawniard (Quick Ball) 146/217"
   },
@@ -3000,7 +2992,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.7,
-   "count": 85,
+   "count": 90,
    "kind": "asking",
    "query": "Dreepy 158/217",
    "mix": true
@@ -3009,7 +3001,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.58,
-   "count": 70,
+   "count": 73,
    "kind": "asking",
    "query": "Dreepy 158/217"
   },
@@ -3017,33 +3009,33 @@
    "median": 2,
    "low": 1,
    "high": 3.97,
-   "count": 81,
+   "count": 79,
    "kind": "asking",
    "query": "Noivern 157/217",
    "mix": true
   },
   "me2pt5-157|Raw|NM": {
-   "median": 2,
-   "low": 1,
-   "high": 3.97,
-   "count": 63,
+   "median": 2.4,
+   "low": 1.2,
+   "high": 3.83,
+   "count": 58,
    "kind": "asking",
    "query": "Noivern 157/217"
   },
   "me2pt5-155|Raw": {
    "median": 2.89,
    "low": 1.49,
-   "high": 5.12,
-   "count": 79,
+   "high": 5.7,
+   "count": 82,
    "kind": "asking",
    "query": "N's Zekrom 155/217",
    "mix": true
   },
   "me2pt5-155|Raw|NM": {
-   "median": 2.94,
+   "median": 2.89,
    "low": 1.49,
-   "high": 4.99,
-   "count": 64,
+   "high": 5.7,
+   "count": 65,
    "kind": "asking",
    "query": "N's Zekrom 155/217"
   },
@@ -3051,7 +3043,7 @@
    "median": 3,
    "low": 1.5,
    "high": 5.99,
-   "count": 60,
+   "count": 61,
    "kind": "asking",
    "query": "Rayquaza 153/217",
    "mix": true
@@ -3060,7 +3052,7 @@
    "median": 3.22,
    "low": 1.99,
    "high": 5.99,
-   "count": 45,
+   "count": 50,
    "kind": "asking",
    "query": "Rayquaza 153/217"
   },
@@ -3076,33 +3068,33 @@
   "me2pt5-150|Raw|NM": {
    "median": 1.99,
    "low": 1,
-   "high": 3.9,
-   "count": 65,
+   "high": 3.54,
+   "count": 64,
    "kind": "asking",
    "query": "Dratini 150/217"
   },
   "me2pt5-178|Raw": {
-   "median": 2.54,
-   "low": 1.49,
+   "median": 2.5,
+   "low": 1.38,
    "high": 4.95,
-   "count": 72,
+   "count": 75,
    "kind": "asking",
    "query": "Terapagos 178/217",
    "mix": true
   },
   "me2pt5-178|Raw|NM": {
-   "median": 2.63,
-   "low": 1.49,
+   "median": 2.56,
+   "low": 1.38,
    "high": 4.88,
-   "count": 58,
+   "count": 60,
    "kind": "asking",
    "query": "Terapagos 178/217"
   },
   "me2pt5-177|Raw": {
-   "median": 1.99,
+   "median": 2,
    "low": 1,
    "high": 3.99,
-   "count": 91,
+   "count": 92,
    "kind": "asking",
    "query": "Hop's Cramorant 177/217",
    "mix": true
@@ -3110,16 +3102,16 @@
   "me2pt5-177|Raw|NM": {
    "median": 1.99,
    "low": 1,
-   "high": 3.76,
-   "count": 75,
+   "high": 3.97,
+   "count": 77,
    "kind": "asking",
    "query": "Hop's Cramorant 177/217"
   },
   "me2pt5-175|Raw": {
    "median": 2.99,
-   "low": 1.49,
-   "high": 5,
-   "count": 85,
+   "low": 1.5,
+   "high": 5.49,
+   "count": 87,
    "kind": "asking",
    "query": "Larry's Komala 175/217",
    "mix": true
@@ -3127,42 +3119,42 @@
   "me2pt5-175|Raw|NM": {
    "median": 2.99,
    "low": 1.5,
-   "high": 5,
-   "count": 67,
+   "high": 5.49,
+   "count": 73,
    "kind": "asking",
    "query": "Larry's Komala 175/217"
   },
   "me2pt5-174|Raw": {
-   "median": 2.17,
-   "low": 1.1,
+   "median": 2,
+   "low": 1,
    "high": 3.83,
-   "count": 85,
+   "count": 92,
    "kind": "asking",
    "query": "Larry's Braviary 174/217",
    "mix": true
   },
   "me2pt5-174|Raw|NM": {
-   "median": 2.19,
-   "low": 1.2,
+   "median": 2,
+   "low": 1,
    "high": 3.83,
-   "count": 68,
+   "count": 76,
    "kind": "asking",
    "query": "Larry's Braviary 174/217"
   },
   "me2pt5-172|Raw": {
-   "median": 4.92,
+   "median": 4.95,
    "low": 2.5,
    "high": 9.95,
-   "count": 66,
+   "count": 65,
    "kind": "asking",
    "query": "Mega Audino ex 172/217",
    "mix": true
   },
   "me2pt5-172|Raw|NM": {
-   "median": 4.86,
+   "median": 4.88,
    "low": 2.5,
    "high": 8.94,
-   "count": 50,
+   "count": 49,
    "kind": "asking",
    "query": "Mega Audino ex 172/217"
   },
@@ -3170,7 +3162,7 @@
    "median": 1.99,
    "low": 1,
    "high": 3.99,
-   "count": 88,
+   "count": 87,
    "kind": "asking",
    "query": "Fan Rotom 171/217",
    "mix": true
@@ -3179,58 +3171,58 @@
    "median": 1.99,
    "low": 1,
    "high": 3.65,
-   "count": 70,
+   "count": 69,
    "kind": "asking",
    "query": "Fan Rotom 171/217"
   },
   "me2pt5-168|Raw": {
-   "median": 2.3,
-   "low": 1.1,
-   "high": 4,
-   "count": 83,
+   "median": 2.38,
+   "low": 1.2,
+   "high": 4.5,
+   "count": 84,
    "kind": "asking",
    "query": "Larry's Starly 168/217",
    "mix": true
   },
   "me2pt5-168|Raw|NM": {
-   "median": 2.2,
+   "median": 2.37,
    "low": 1.2,
-   "high": 4,
-   "count": 68,
+   "high": 4.5,
+   "count": 69,
    "kind": "asking",
    "query": "Larry's Starly 168/217"
   },
   "me2pt5-166|Raw": {
-   "median": 2.29,
+   "median": 2.15,
    "low": 1.1,
    "high": 4.03,
-   "count": 79,
+   "count": 80,
    "kind": "asking",
    "query": "Delcatty 166/217",
    "mix": true
   },
   "me2pt5-166|Raw|NM": {
-   "median": 2.29,
+   "median": 2.09,
    "low": 1.29,
    "high": 4.03,
-   "count": 66,
+   "count": 69,
    "kind": "asking",
    "query": "Delcatty 166/217"
   },
   "me2pt5-165|Raw": {
-   "median": 2,
-   "low": 1,
-   "high": 4,
-   "count": 80,
+   "median": 2.49,
+   "low": 1.2,
+   "high": 4.5,
+   "count": 75,
    "kind": "asking",
    "query": "Skitty 165/217",
    "mix": true
   },
   "me2pt5-165|Raw|NM": {
-   "median": 1.99,
-   "low": 1,
-   "high": 3.58,
-   "count": 67,
+   "median": 2.38,
+   "low": 1.2,
+   "high": 4.03,
+   "count": 64,
    "kind": "asking",
    "query": "Skitty 165/217"
   },
@@ -3238,7 +3230,7 @@
    "median": 2.1,
    "low": 1.25,
    "high": 3.99,
-   "count": 69,
+   "count": 72,
    "kind": "asking",
    "query": "Team Rocket's Energy 217/217",
    "mix": true
@@ -3247,7 +3239,7 @@
    "median": 2.1,
    "low": 1.29,
    "high": 3.99,
-   "count": 61,
+   "count": 62,
    "kind": "asking",
    "query": "Team Rocket's Energy 217/217"
   },
@@ -3255,7 +3247,7 @@
    "median": 2.1,
    "low": 1.1,
    "high": 3.99,
-   "count": 71,
+   "count": 73,
    "kind": "asking",
    "query": "Prism Energy 216/217",
    "mix": true
@@ -3264,7 +3256,7 @@
    "median": 2.1,
    "low": 1.24,
    "high": 3.99,
-   "count": 58,
+   "count": 61,
    "kind": "asking",
    "query": "Prism Energy 216/217"
   },
@@ -3272,7 +3264,7 @@
    "median": 2,
    "low": 1,
    "high": 3.99,
-   "count": 92,
+   "count": 91,
    "kind": "asking",
    "query": "Tool Scrapper 212/217",
    "mix": true
@@ -3281,23 +3273,23 @@
    "median": 2,
    "low": 1,
    "high": 3.99,
-   "count": 76,
+   "count": 73,
    "kind": "asking",
    "query": "Tool Scrapper 212/217"
   },
   "me2pt5-212|Raw|LP": {
-   "median": 2.74,
-   "low": 2,
+   "median": 2.99,
+   "low": 2.49,
    "high": 3,
-   "count": 4,
+   "count": 3,
    "kind": "asking",
    "query": "Tool Scrapper 212/217"
   },
   "me2pt5-211|Raw": {
-   "median": 2,
-   "low": 1,
+   "median": 2.1,
+   "low": 1.1,
    "high": 3.99,
-   "count": 92,
+   "count": 80,
    "kind": "asking",
    "query": "Thick Scale 211/217",
    "mix": true
@@ -3306,7 +3298,7 @@
    "median": 2.1,
    "low": 1.29,
    "high": 3.99,
-   "count": 70,
+   "count": 69,
    "kind": "asking",
    "query": "Thick Scale 211/217"
   },
@@ -3314,7 +3306,7 @@
    "median": 2.1,
    "low": 1.2,
    "high": 4.03,
-   "count": 81,
+   "count": 83,
    "kind": "asking",
    "query": "Team Rocket's Watchtower 210/217",
    "mix": true
@@ -3323,7 +3315,7 @@
    "median": 2.1,
    "low": 1.2,
    "high": 4.03,
-   "count": 76,
+   "count": 74,
    "kind": "asking",
    "query": "Team Rocket's Watchtower 210/217"
   },
@@ -3331,7 +3323,7 @@
    "median": 2,
    "low": 1,
    "high": 3.99,
-   "count": 93,
+   "count": 94,
    "kind": "asking",
    "query": "Team Rocket's Hypnotizer 206/217",
    "mix": true
@@ -3340,15 +3332,15 @@
    "median": 2,
    "low": 1,
    "high": 3.99,
-   "count": 79,
+   "count": 77,
    "kind": "asking",
    "query": "Team Rocket's Hypnotizer 206/217"
   },
   "me2pt5-203|Raw": {
-   "median": 2,
-   "low": 1,
-   "high": 4,
-   "count": 91,
+   "median": 2.1,
+   "low": 1.2,
+   "high": 3.99,
+   "count": 83,
    "kind": "asking",
    "query": "Team Rocket's Factory 203/217",
    "mix": true
@@ -3356,13 +3348,13 @@
   "me2pt5-203|Raw|NM": {
    "median": 2.1,
    "low": 1.2,
-   "high": 4,
-   "count": 73,
+   "high": 3.99,
+   "count": 74,
    "kind": "asking",
    "query": "Team Rocket's Factory 203/217"
   },
   "me2pt5-201|Raw": {
-   "median": 1.99,
+   "median": 2,
    "low": 1,
    "high": 3.99,
    "count": 87,
@@ -3371,61 +3363,61 @@
    "mix": true
   },
   "me2pt5-201|Raw|NM": {
-   "median": 2,
-   "low": 1,
+   "median": 2.1,
+   "low": 1.29,
    "high": 3.99,
-   "count": 74,
+   "count": 61,
    "kind": "asking",
    "query": "Team Rocket's Archer 201/217"
   },
   "me2pt5-198|Raw": {
-   "median": 2,
+   "median": 2.26,
    "low": 1.38,
-   "high": 2.86,
-   "count": 15,
+   "high": 4.62,
+   "count": 19,
    "kind": "asking",
    "query": "Poké Pad 198/217",
    "mix": true
   },
   "me2pt5-198|Raw|NM": {
-   "median": 2,
+   "median": 2.21,
    "low": 1.38,
-   "high": 2.86,
-   "count": 15,
+   "high": 4,
+   "count": 18,
    "kind": "asking",
    "query": "Poké Pad 198/217"
   },
   "me2pt5-196|Raw": {
-   "median": 2.47,
+   "median": 2.38,
    "low": 1.29,
-   "high": 4.88,
-   "count": 72,
+   "high": 4.5,
+   "count": 80,
    "kind": "asking",
    "query": "Night Stretcher 196/217",
    "mix": true
   },
   "me2pt5-196|Raw|NM": {
-   "median": 2.44,
+   "median": 2.1,
    "low": 1.29,
-   "high": 4.88,
-   "count": 58,
+   "high": 3.99,
+   "count": 62,
    "kind": "asking",
    "query": "Night Stretcher 196/217"
   },
   "me2pt5-195|Raw": {
-   "median": 2,
-   "low": 1,
-   "high": 3.99,
-   "count": 91,
+   "median": 2.1,
+   "low": 1.25,
+   "high": 3.5,
+   "count": 81,
    "kind": "asking",
    "query": "N's PP Up 195/217",
    "mix": true
   },
   "me2pt5-195|Raw|NM": {
-   "median": 2,
-   "low": 1,
-   "high": 3.99,
-   "count": 76,
+   "median": 2.1,
+   "low": 1.29,
+   "high": 3.5,
+   "count": 72,
    "kind": "asking",
    "query": "N's PP Up 195/217"
   },
@@ -3450,7 +3442,7 @@
    "median": 2.1,
    "low": 1.1,
    "high": 4,
-   "count": 71,
+   "count": 75,
    "kind": "asking",
    "query": "Light Ball 191/217",
    "mix": true
@@ -3475,49 +3467,41 @@
    "median": 2.1,
    "low": 1.1,
    "high": 3.99,
-   "count": 78,
+   "count": 80,
    "kind": "asking",
    "query": "Iris's Fighting Spirit 190/217",
    "mix": true
   },
   "me2pt5-190|Raw|NM": {
    "median": 2.1,
-   "low": 1.18,
+   "low": 1.29,
    "high": 3.99,
-   "count": 60,
+   "count": 59,
    "kind": "asking",
    "query": "Iris's Fighting Spirit 190/217"
   },
   "me2pt5-187|Raw": {
    "median": 2,
    "low": 1,
-   "high": 3.99,
-   "count": 90,
+   "high": 4,
+   "count": 91,
    "kind": "asking",
    "query": "Fighting Gong 187/217",
    "mix": true
   },
   "me2pt5-187|Raw|NM": {
-   "median": 2,
-   "low": 1,
+   "median": 2.1,
+   "low": 1.29,
    "high": 3.99,
-   "count": 64,
-   "kind": "asking",
-   "query": "Fighting Gong 187/217"
-  },
-  "me2pt5-187|Raw|LP": {
-   "median": 3,
-   "low": 2.99,
-   "high": 3.15,
-   "count": 3,
+   "count": 65,
    "kind": "asking",
    "query": "Fighting Gong 187/217"
   },
   "me2pt5-184|Raw": {
-   "median": 2.2,
+   "median": 2.1,
    "low": 1.1,
-   "high": 4.4,
-   "count": 89,
+   "high": 3.99,
+   "count": 87,
    "kind": "asking",
    "query": "Buddy-Buddy Poffin 184/217",
    "mix": true
@@ -3526,24 +3510,24 @@
    "median": 2.1,
    "low": 1.29,
    "high": 3.99,
-   "count": 66,
+   "count": 70,
    "kind": "asking",
    "query": "Buddy-Buddy Poffin 184/217"
   },
   "me2pt5-183|Raw": {
-   "median": 2.85,
-   "low": 1.5,
-   "high": 5.5,
-   "count": 64,
+   "median": 2.1,
+   "low": 1.25,
+   "high": 4.5,
+   "count": 67,
    "kind": "asking",
    "query": "Boss's Orders 183/217",
    "mix": true
   },
   "me2pt5-183|Raw|NM": {
-   "median": 2.87,
-   "low": 1.5,
-   "high": 5.5,
-   "count": 45,
+   "median": 2.1,
+   "low": 1.29,
+   "high": 3.99,
+   "count": 50,
    "kind": "asking",
    "query": "Boss's Orders 183/217"
   },
@@ -3551,7 +3535,7 @@
    "median": 2.1,
    "low": 1.1,
    "high": 3.99,
-   "count": 82,
+   "count": 86,
    "kind": "asking",
    "query": "Anthea & Concordia 182/217",
    "mix": true
@@ -3560,24 +3544,24 @@
    "median": 2.1,
    "low": 1.29,
    "high": 3.99,
-   "count": 69,
+   "count": 74,
    "kind": "asking",
    "query": "Anthea & Concordia 182/217"
   },
   "me2pt5-181|Raw": {
-   "median": 1.99,
-   "low": 1,
-   "high": 4,
-   "count": 86,
+   "median": 2.1,
+   "low": 1.18,
+   "high": 4.03,
+   "count": 80,
    "kind": "asking",
    "query": "Air Balloon 181/217",
    "mix": true
   },
   "me2pt5-181|Raw|NM": {
-   "median": 1.99,
-   "low": 1,
-   "high": 3.58,
-   "count": 68,
+   "median": 2.1,
+   "low": 1.18,
+   "high": 4.03,
+   "count": 66,
    "kind": "asking",
    "query": "Air Balloon 181/217"
   },
@@ -3590,10 +3574,10 @@
    "query": "Air Balloon 181/217"
   },
   "me2pt5-208|Raw": {
-   "median": 2.12,
+   "median": 2.1,
    "low": 1.1,
-   "high": 3.99,
-   "count": 78,
+   "high": 4,
+   "count": 80,
    "kind": "asking",
    "query": "Team Rocket's Proton 208/217",
    "mix": true
@@ -3602,14 +3586,14 @@
    "median": 2.1,
    "low": 1.29,
    "high": 3.99,
-   "count": 64,
+   "count": 67,
    "kind": "asking",
    "query": "Team Rocket's Proton 208/217"
   },
   "tcgp-24541-676875|Raw": {
-   "median": 2.47,
-   "low": 1.38,
-   "high": 4,
+   "median": 2.44,
+   "low": 1.45,
+   "high": 3.99,
    "count": 76,
    "kind": "asking",
    "query": "Camerupt (Quick Ball) 028/217",
@@ -3617,26 +3601,26 @@
   },
   "tcgp-24541-676875|Raw|NM": {
    "median": 2.49,
-   "low": 1.38,
+   "low": 1.45,
    "high": 3.99,
-   "count": 62,
+   "count": 61,
    "kind": "asking",
    "query": "Camerupt (Quick Ball) 028/217"
   },
   "me2pt5-188|Raw": {
    "median": 2.1,
    "low": 1.1,
-   "high": 4,
-   "count": 65,
+   "high": 3.99,
+   "count": 67,
    "kind": "asking",
    "query": "Forest of Vitality 188/217",
    "mix": true
   },
   "me2pt5-188|Raw|NM": {
    "median": 2.1,
-   "low": 1.2,
-   "high": 4,
-   "count": 51,
+   "low": 1.29,
+   "high": 3.99,
+   "count": 52,
    "kind": "asking",
    "query": "Forest of Vitality 188/217"
   },
@@ -3653,7 +3637,7 @@
    "median": 2.1,
    "low": 1.29,
    "high": 4,
-   "count": 77,
+   "count": 80,
    "kind": "asking",
    "query": "Team Rocket's Ariana 202/217",
    "mix": true
@@ -3662,24 +3646,24 @@
    "median": 2.1,
    "low": 1.29,
    "high": 4,
-   "count": 64,
+   "count": 67,
    "kind": "asking",
    "query": "Team Rocket's Ariana 202/217"
   },
   "me2pt5-163|Raw": {
-   "median": 2.1,
-   "low": 1.1,
+   "median": 1.99,
+   "low": 1,
    "high": 3.99,
-   "count": 84,
+   "count": 92,
    "kind": "asking",
    "query": "Larry's Dunsparce 163/217",
    "mix": true
   },
   "me2pt5-163|Raw|NM": {
-   "median": 2.18,
-   "low": 1.25,
-   "high": 3.99,
-   "count": 67,
+   "median": 1.99,
+   "low": 1,
+   "high": 3.5,
+   "count": 73,
    "kind": "asking",
    "query": "Larry's Dunsparce 163/217"
   },
@@ -3701,19 +3685,19 @@
    "query": "Cynthia's Spiritomb 133/217"
   },
   "me2pt5-192|Raw": {
-   "median": 2.48,
-   "low": 1.29,
-   "high": 4.5,
-   "count": 74,
+   "median": 2.24,
+   "low": 1.1,
+   "high": 4.04,
+   "count": 75,
    "kind": "asking",
    "query": "Lillie's Determination 192/217",
    "mix": true
   },
   "me2pt5-192|Raw|NM": {
-   "median": 2.49,
+   "median": 2.24,
    "low": 1.29,
    "high": 4.04,
-   "count": 58,
+   "count": 61,
    "kind": "asking",
    "query": "Lillie's Determination 192/217"
   },
@@ -3747,16 +3731,16 @@
    "median": 3.49,
    "low": 2.99,
    "high": 6.5,
-   "count": 7,
+   "count": 8,
    "kind": "asking",
    "query": "Team Rocket's Meowth (Energy Symbol Pattern) 161/217",
    "mix": true
   },
   "tcgp-24541-676863|Raw": {
-   "median": 2.87,
-   "low": 1.38,
+   "median": 2.71,
+   "low": 1.35,
    "high": 4.99,
-   "count": 84,
+   "count": 87,
    "kind": "asking",
    "query": "Cascoon (Love Ball) 014/217",
    "mix": true
@@ -3765,7 +3749,7 @@
    "median": 2.99,
    "low": 1.5,
    "high": 4.99,
-   "count": 67,
+   "count": 66,
    "kind": "asking",
    "query": "Cascoon (Love Ball) 014/217"
   },
@@ -3788,19 +3772,19 @@
    "mix": true
   },
   "me2pt5-200|Raw": {
-   "median": 1.99,
-   "low": 1,
-   "high": 3.95,
-   "count": 85,
+   "median": 2.1,
+   "low": 1.1,
+   "high": 3.99,
+   "count": 74,
    "kind": "asking",
    "query": "Surfer 200/217",
    "mix": true
   },
   "me2pt5-200|Raw|NM": {
-   "median": 1.99,
-   "low": 1,
-   "high": 3.95,
-   "count": 64,
+   "median": 2.1,
+   "low": 1.29,
+   "high": 3.99,
+   "count": 61,
    "kind": "asking",
    "query": "Surfer 200/217"
   },
@@ -3814,27 +3798,27 @@
    "mix": true
   },
   "me2pt5-205|Raw": {
-   "median": 1.99,
-   "low": 1,
-   "high": 4,
-   "count": 89,
+   "median": 2.1,
+   "low": 1.1,
+   "high": 4.03,
+   "count": 83,
    "kind": "asking",
    "query": "Team Rocket's Great Ball 205/217",
    "mix": true
   },
   "me2pt5-205|Raw|NM": {
-   "median": 2,
-   "low": 1,
-   "high": 4,
-   "count": 69,
+   "median": 2.1,
+   "low": 1.24,
+   "high": 4.03,
+   "count": 68,
    "kind": "asking",
    "query": "Team Rocket's Great Ball 205/217"
   },
   "me2pt5-129|Raw": {
-   "median": 2,
+   "median": 1.99,
    "low": 1,
    "high": 3.97,
-   "count": 82,
+   "count": 83,
    "kind": "asking",
    "query": "Mightyena 129/217",
    "mix": true
@@ -3843,15 +3827,7 @@
    "median": 2,
    "low": 1,
    "high": 3.81,
-   "count": 63,
-   "kind": "asking",
-   "query": "Mightyena 129/217"
-  },
-  "me2pt5-129|Raw|LP": {
-   "median": 2.99,
-   "low": 2.99,
-   "high": 3,
-   "count": 3,
+   "count": 64,
    "kind": "asking",
    "query": "Mightyena 129/217"
   },
@@ -3866,7 +3842,7 @@
   },
   "me2pt5-75|Raw": {
    "median": 2,
-   "low": 2,
+   "low": 1,
    "high": 2.57,
    "count": 5,
    "kind": "asking",
@@ -3874,19 +3850,19 @@
    "mix": true
   },
   "me2pt5-169|Raw": {
-   "median": 1.99,
+   "median": 2,
    "low": 1,
    "high": 3.97,
-   "count": 88,
+   "count": 89,
    "kind": "asking",
    "query": "Larry's Staravia 169/217",
    "mix": true
   },
   "me2pt5-169|Raw|NM": {
-   "median": 1.99,
+   "median": 2,
    "low": 1,
    "high": 3.5,
-   "count": 60,
+   "count": 61,
    "kind": "asking",
    "query": "Larry's Staravia 169/217"
   },
@@ -3899,19 +3875,19 @@
    "query": "Larry's Staravia 169/217"
   },
   "tcgp-24541-676977|Raw": {
-   "median": 2.27,
+   "median": 2.25,
    "low": 1.2,
    "high": 4.5,
-   "count": 70,
+   "count": 71,
    "kind": "asking",
    "query": "Drakloak - 159/217 (Quick Ball) 159/217",
    "mix": true
   },
   "tcgp-24541-676977|Raw|NM": {
-   "median": 2.3,
+   "median": 2.29,
    "low": 1.35,
-   "high": 3.99,
-   "count": 49,
+   "high": 4,
+   "count": 50,
    "kind": "asking",
    "query": "Drakloak - 159/217 (Quick Ball) 159/217"
   },
@@ -3924,27 +3900,27 @@
    "query": "Drakloak - 159/217 (Quick Ball) 159/217"
   },
   "me2pt5-119|Raw": {
-   "median": 2.49,
-   "low": 1.25,
-   "high": 4.5,
-   "count": 73,
+   "median": 2.47,
+   "low": 1.1,
+   "high": 4.03,
+   "count": 77,
    "kind": "asking",
    "query": "Carkol 119/217",
    "mix": true
   },
   "me2pt5-119|Raw|NM": {
-   "median": 2.5,
+   "median": 2.49,
    "low": 1.29,
    "high": 4.03,
-   "count": 55,
+   "count": 58,
    "kind": "asking",
    "query": "Carkol 119/217"
   },
   "tcgp-24541-677096|Raw": {
-   "median": 3.49,
-   "low": 1.99,
+   "median": 2.99,
+   "low": 1.5,
    "high": 4.62,
-   "count": 7,
+   "count": 9,
    "kind": "asking",
    "query": "Galarian Linoone (Energy Symbol Pattern) 131/217",
    "mix": true
@@ -3958,24 +3934,24 @@
    "query": "Galarian Linoone (Energy Symbol Pattern) 131/217"
   },
   "me2pt5-213|Raw": {
-   "median": 2.49,
-   "low": 1.25,
-   "high": 4.62,
-   "count": 81,
+   "median": 2.1,
+   "low": 1.1,
+   "high": 3.99,
+   "count": 82,
    "kind": "asking",
    "query": "Ultra Ball 213/217",
    "mix": true
   },
   "me2pt5-213|Raw|NM": {
-   "median": 2.82,
-   "low": 1.49,
-   "high": 4.62,
-   "count": 54,
+   "median": 2.49,
+   "low": 1.29,
+   "high": 3.99,
+   "count": 58,
    "kind": "asking",
    "query": "Ultra Ball 213/217"
   },
   "me2pt5-170|Raw": {
-   "median": 2.45,
+   "median": 2.49,
    "low": 1.29,
    "high": 4.88,
    "count": 85,
@@ -3984,7 +3960,7 @@
    "mix": true
   },
   "me2pt5-170|Raw|NM": {
-   "median": 2.46,
+   "median": 2.49,
    "low": 1.29,
    "high": 4.88,
    "count": 71,
@@ -3992,19 +3968,19 @@
    "query": "Larry's Staraptor 170/217"
   },
   "tcgp-24541-676935|Raw": {
-   "median": 2.95,
+   "median": 2.79,
    "low": 1.35,
    "high": 4.99,
-   "count": 87,
+   "count": 90,
    "kind": "asking",
    "query": "Meditite (Quick Ball) 103/217",
    "mix": true
   },
   "tcgp-24541-676935|Raw|NM": {
    "median": 2.99,
-   "low": 1.5,
+   "low": 1.49,
    "high": 4.99,
-   "count": 69,
+   "count": 71,
    "kind": "asking",
    "query": "Meditite (Quick Ball) 103/217"
   },
@@ -4020,25 +3996,25 @@
   "me2pt5-186|Raw": {
    "median": 1.99,
    "low": 1,
-   "high": 3.98,
-   "count": 86,
+   "high": 3.99,
+   "count": 89,
    "kind": "asking",
    "query": "Counter Gain 186/217",
    "mix": true
   },
   "me2pt5-186|Raw|NM": {
-   "median": 2,
-   "low": 1,
-   "high": 3.58,
-   "count": 57,
+   "median": 2.1,
+   "low": 1.29,
+   "high": 3.99,
+   "count": 58,
    "kind": "asking",
    "query": "Counter Gain 186/217"
   },
   "me2pt5-105|Raw": {
-   "median": 2.45,
-   "low": 1.2,
+   "median": 2.46,
+   "low": 1.21,
    "high": 3.58,
-   "count": 71,
+   "count": 76,
    "kind": "asking",
    "query": "Lunatone 105/217",
    "mix": true
@@ -4047,7 +4023,7 @@
    "median": 2.49,
    "low": 1.29,
    "high": 3.58,
-   "count": 48,
+   "count": 53,
    "kind": "asking",
    "query": "Lunatone 105/217"
   },
@@ -4063,16 +4039,16 @@
    "median": 2.29,
    "low": 1.1,
    "high": 3.5,
-   "count": 82,
+   "count": 80,
    "kind": "asking",
    "query": "Noibat 156/217",
    "mix": true
   },
   "me2pt5-156|Raw|NM": {
-   "median": 2.49,
+   "median": 2.48,
    "low": 1.29,
    "high": 3.5,
-   "count": 55,
+   "count": 54,
    "kind": "asking",
    "query": "Noibat 156/217"
   },
@@ -4097,7 +4073,7 @@
    "median": 2.1,
    "low": 1.34,
    "high": 3.99,
-   "count": 69,
+   "count": 72,
    "kind": "asking",
    "query": "Team Rocket's Transceiver 209/217",
    "mix": true
@@ -4106,22 +4082,22 @@
    "median": 2.1,
    "low": 1.34,
    "high": 3.99,
-   "count": 56,
+   "count": 59,
    "kind": "asking",
    "query": "Team Rocket's Transceiver 209/217"
   },
   "sv5-177|Raw|LP": {
-   "median": 152,
-   "low": 139.45,
+   "median": 159,
+   "low": 140.35,
    "high": 179.95,
-   "count": 4,
+   "count": 3,
    "kind": "asking",
    "query": "Gastly 177/162"
   },
   "sv2-206|Raw|LP": {
-   "median": 24.99,
-   "low": 24,
-   "high": 29.5,
+   "median": 24,
+   "low": 18.8,
+   "high": 24.99,
    "count": 3,
    "kind": "asking",
    "query": "Quaxly 206/193"
@@ -4139,24 +4115,24 @@
    "median": 32.5,
    "low": 21.9,
    "high": 61.67,
-   "count": 47,
+   "count": 45,
    "kind": "asking",
    "query": "Charmeleon 169/165"
   },
   "sv9-162|Raw": {
-   "median": 30,
+   "median": 30.92,
    "low": 16,
-   "high": 60,
-   "count": 76,
+   "high": 61.81,
+   "count": 74,
    "kind": "asking",
    "query": "Wailord 162/159",
    "mix": true
   },
   "sv9-162|Raw|NM": {
    "median": 29.99,
-   "low": 21,
+   "low": 21.24,
    "high": 49.95,
-   "count": 50,
+   "count": 47,
    "kind": "asking",
    "query": "Wailord 162/159"
   },
@@ -4164,40 +4140,40 @@
    "median": 6.59,
    "low": 3.53,
    "high": 12.18,
-   "count": 92,
+   "count": 94,
    "kind": "asking",
    "query": "Masquerain 104/103",
    "mix": true
   },
   "me6-104|Raw|NM": {
    "median": 6,
-   "low": 3.6,
-   "high": 11.1,
-   "count": 59,
+   "low": 3.82,
+   "high": 10,
+   "count": 60,
    "kind": "asking",
    "query": "Masquerain 104/103"
   },
   "me5-85|Raw": {
-   "median": 6.9,
-   "low": 6.45,
-   "high": 10.59,
-   "count": 5,
+   "median": 10.59,
+   "low": 10,
+   "high": 26.14,
+   "count": 3,
    "kind": "asking",
    "query": "Fomantis 85/84",
    "mix": true
   },
   "me5-85|Raw|NM": {
-   "median": 6.9,
-   "low": 6.45,
-   "high": 10.59,
-   "count": 5,
+   "median": 10.59,
+   "low": 10,
+   "high": 26.14,
+   "count": 3,
    "kind": "asking",
    "query": "Fomantis 85/84"
   },
   "svp-44|Raw": {
-   "median": 116.85,
-   "low": 116.85,
-   "high": 116.85,
+   "median": 124.99,
+   "low": 124.99,
+   "high": 124.99,
    "count": 1,
    "kind": "asking",
    "query": "Charmander 44/215",
@@ -4220,7 +4196,7 @@
    "query": "Hop's Wooloo 170/159"
   },
   "me2pt5-101|Raw|LP": {
-   "median": 2.65,
+   "median": 2.21,
    "low": 1.75,
    "high": 3,
    "count": 4,
@@ -4252,10 +4228,10 @@
    "query": "Moltres & Zapdos & Articuno-GX 69/68"
   },
   "sv3-200|Raw|LP": {
-   "median": 8.97,
+   "median": 8.99,
    "low": 6,
    "high": 11,
-   "count": 4,
+   "count": 3,
    "kind": "asking",
    "query": "Palafin 200/197"
   },
@@ -4275,19 +4251,11 @@
    "kind": "asking",
    "query": "Team Rocket's Exeggcute 77/217"
   },
-  "sv3-224|Raw|LP": {
-   "median": 9,
-   "low": 7.7,
-   "high": 11.99,
-   "count": 3,
-   "kind": "asking",
-   "query": "Revavroom ex 224/197"
-  },
   "sv3pt5-169|Raw|LP": {
    "median": 27.99,
    "low": 26.99,
-   "high": 27.99,
-   "count": 3,
+   "high": 30,
+   "count": 4,
    "kind": "asking",
    "query": "Charmeleon 169/165"
   },
@@ -4330,6 +4298,14 @@
    "count": 3,
    "kind": "asking",
    "query": "Night Stretcher 196/217"
+  },
+  "swsh12pt5gg-GG44|Raw|NM": {
+   "median": 390.05,
+   "low": 385,
+   "high": 420.45,
+   "count": 3,
+   "kind": "asking",
+   "query": "Mewtwo VSTAR GG44/70"
   }
  }
 }
